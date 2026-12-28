@@ -1,6 +1,6 @@
 // Nhận thông báo mỗi sáng, cất lời nhắn vào máy và cho mở khi mất mạng.
 importScripts("config.js");
-const VO = "vo-1"; // tăng số này mỗi khi đổi giao diện
+const VO = "vo-2"; // tăng số này mỗi khi đổi giao diện
 const THU = "thu";
 const TEP = ["./", "style.css", "app.js", "config.js", "manifest.webmanifest", "icons/icon-192.png",
   "fonts/baloo-2-latin-wght-normal.woff2", "fonts/baloo-2-vietnamese-wght-normal.woff2",
