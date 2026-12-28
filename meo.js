@@ -5,16 +5,31 @@ const Meo = (() => {
   const lich = $("lich"), noi = $("noi"), bay = $("bay");
   const tinh = matchMedia("(prefers-reduced-motion: reduce)");
   const ngau = (a, b) => a + Math.random() * (b - a);
+  // ---------- bộ đồ đang mặc, lưu trên máy ----------
+  let chon = { ...VeMeo.MAC_DINH }, ten = "", dang = "nam";
+  try {
+    const cu = JSON.parse(localStorage.getItem("meo") || "{}");
+    for (const [k, , D] of VeMeo.LOAI) if (D[cu.chon?.[k]]) chon[k] = cu.chon[k];
+    ten = String(cu.ten || "").slice(0, 16);
+  } catch { /* chế độ riêng tư hoặc dữ liệu hỏng: dùng mèo mặc định */ }
+  const luu = () => { try { localStorage.setItem("meo", JSON.stringify({ chon, ten })); } catch { /* kệ */ } };
+  function ve() {
+    $("meo").setAttribute("viewBox", VeMeo.KHUNG[dang]);
+    $("meo").innerHTML = VeMeo[dang](chon);
+  }
+  ve();
+
   let hen, dangGoi = false, chamCuoi = performance.now(), epDem = null, lan = 0;
 
   // ---------- giờ giấc: đêm mèo ngủ, để yên lâu mèo cũng gật gù ----------
   const khuya = () => epDem ?? (new Date().getHours() >= 22 || new Date().getHours() < 6);
   function xemGio() {
-    const dem = khuya();
-    document.documentElement.classList.toggle("dem", dem);
-    $("mauNen")?.setAttribute("content", dem ? "#37457A" : "#BFE4F3");
+    const dem = khuya() && dang === "nam", goc = document.documentElement, mau = VeMeo.NEN[chon.nen].mau;
+    goc.classList.toggle("dem", dem);
+    ["--tuong", "--nang", "--bong"].forEach((b, i) => (dem ? goc.style.removeProperty(b) : goc.style.setProperty(b, mau[i])));
+    $("mauNen")?.setAttribute("content", dem ? "#37457A" : mau[0]);
     const lau = performance.now() - chamCuoi;
-    lich.classList.toggle("ngu", !dangGoi && lau > (dem ? 7000 : 40000) || (dem && !dangGoi && lan === 0));
+    lich.classList.toggle("ngu", dang === "nam" && (!dangGoi && lau > (dem ? 7000 : 40000) || (dem && !dangGoi && lan === 0)));
   }
   const ngu = () => lich.classList.contains("ngu") && !lich.classList.contains("vui");
 
@@ -56,7 +71,7 @@ const Meo = (() => {
     hen = setTimeout(() => lich.classList.remove("vui"), ms);
   }
   function xoa() {
-    const cau = ["Meo~", "Gừ gừ…", "Xoa nữa đi", "Thích ghê"];
+    const cau = [ten ? `${ten} nè~` : "Meo~", "Gừ gừ…", "Xoa nữa đi", "Thích ghê"];
     if (ngu()) noiCau("Hửm? Meo…"); else noiCau(cau[lan % cau.length]);
     lan++;
     chamCuoi = performance.now();
@@ -94,20 +109,9 @@ const Meo = (() => {
     else if (Math.random() < .55) { mx = ngau(-1, 1); my = ngau(-.5, .7); } else mx = my = 0;
   }, 1500);
 
-  // ---------- đuôi: từng đốt lắc trễ hơn đốt trước ----------
-  const NGHI = [-52, -72, -94, -112, -104, -72, -30], DOT = 17.5;
+  // ---------- đuôi ----------
   function veDuoi(t, bien) {
-    const p = [[304, 150]];
-    NGHI.forEach((g, i) => {
-      const a = (g + Math.sin(t - i * .62) * (2 + i * 3.6) * bien) * Math.PI / 180, [px, py] = p[i];
-      p.push([px + Math.cos(a) * DOT, py + Math.sin(a) * DOT]);
-    });
-    const n = (v) => v.toFixed(1), doan = (i) => {
-      const [a, b, c, d] = [p[Math.max(i - 1, 0)], p[i], p[i + 1], p[Math.min(i + 2, p.length - 1)]];
-      return `C${n(b[0] + (c[0] - a[0]) / 6)} ${n(b[1] + (c[1] - a[1]) / 6)} ${n(c[0] - (d[0] - b[0]) / 6)} ${n(c[1] - (d[1] - b[1]) / 6)} ${n(c[0])} ${n(c[1])}`;
-    };
-    const tu = (dau, cuoi) => { let s = `M${n(p[dau][0])} ${n(p[dau][1])}`; for (let i = dau; i < cuoi; i++) s += doan(i); return s; };
-    $("d1").setAttribute("d", tu(0, 7)); $("d2").setAttribute("d", tu(0, 6)); $("d3").setAttribute("d", tu(6, 7));
+    VeMeo.duong(t, bien, VeMeo.GOC[dang]).forEach((d, i) => $(`d${i + 1}`).setAttribute("d", d));
   }
   let pha = 0, truoc = 0, bien = 1;
   function khung(luc) {
@@ -130,6 +134,17 @@ const Meo = (() => {
   return {
     goi(co) { dangGoi = co; lich.classList.toggle("goi", co); if (co) noiCau("Có tờ mới nè!", true); else noi.classList.remove("hien"); xemGio(); },
     thuong() { chamCuoi = performance.now(); lan ||= 1; vui(2400); xu(); xemGio(); },
+    get chon() { return chon; },
+    get ten() { return ten; },
+    datTen(t) {
+      ten = t.trim().slice(0, 16); luu();
+      if ("caches" in window) caches.open("meo").then((k) => k.put("ten", new Response(ten))).catch(() => {});
+    },
+    mac(moi, khen) {
+      chon = { ...chon, ...moi }; luu(); ve(); xemGio();
+      if (khen) { vui(900); noiCau(khen); }
+    },
+    dung(co) { dang = co ? "dung" : "nam"; chamCuoi = performance.now(); clearTimeout(hen); lich.classList.remove("vui", "ngu"); noi.classList.remove("hien"); mx = my = 0; ve(); xemGio(); },
     dem(co) { epDem = co; lan = 0; chamCuoi = performance.now(); xemGio(); },
   };
 })();

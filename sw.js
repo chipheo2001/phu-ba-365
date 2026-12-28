@@ -1,8 +1,9 @@
 // Nhận thông báo mỗi sáng, cất lời nhắn vào máy và cho mở khi mất mạng.
 importScripts("config.js");
-const VO = "vo-3"; // tăng số này mỗi khi đổi giao diện
+const VO = "vo-6"; // tăng số này mỗi khi đổi giao diện
 const THU = "thu";
-const TEP = ["./", "style.css", "meo.js", "app.js", "config.js", "manifest.webmanifest", "icons/icon-192.png",
+const MEO = "meo"; // tên mèo người dùng đặt, để thông báo gọi đúng tên
+const TEP = ["./", "style.css", "vemeo.js", "meo.js", "tudo.js", "app.js", "config.js", "manifest.webmanifest", "icons/icon-192.png",
   "fonts/baloo-2-latin-wght-normal.woff2", "fonts/baloo-2-vietnamese-wght-normal.woff2",
   "fonts/be-vietnam-pro-latin-500-normal.woff2", "fonts/be-vietnam-pro-vietnamese-500-normal.woff2"];
 
@@ -12,7 +13,7 @@ self.addEventListener("install", (e) => {
 
 self.addEventListener("activate", (e) => {
   e.waitUntil((async () => {
-    for (const ten of await caches.keys()) if (ten !== VO && ten !== THU) await caches.delete(ten);
+    for (const ten of await caches.keys()) if (![VO, THU, MEO].includes(ten)) await caches.delete(ten);
     await self.clients.claim();
   })());
 });
@@ -41,12 +42,30 @@ async function catThu(thu) {
   await kho.put(khoa, new Response(JSON.stringify(thu), { headers: { "Content-Type": "application/json" } }));
 }
 
+// Thông báo chỉ gọi vào xem, không lộ câu: câu nằm trên tờ lịch, bóc ra mới thấy
+const GOI = [
+  "Kéo một cái là biết hôm nay có gì.",
+  "Dậy chưa? Vào bóc lịch với mèo đi.",
+  "Có lời nhắn đang đợi bạn đó.",
+  "Mèo giữ hộ từ sáng, chưa cho ai xem đâu.",
+  "Bóc nhanh kẻo mèo cào mất.",
+  "Vào xoa đầu mèo rồi bóc lịch nha.",
+  "Hôm nay có câu này hay lắm.",
+  "Meo~ Mở ra coi thử đi.",
+  "Uống miếng nước rồi vào bóc lịch nè.",
+  "Mèo ngồi canh tờ lịch nãy giờ.",
+  "Có người gửi bạn mấy chữ nè.",
+];
+async function tenMeo() {
+  try { return await (await (await caches.open(MEO)).match("ten"))?.text() || "Mèo"; } catch { return "Mèo"; }
+}
+
 self.addEventListener("push", (e) => {
   e.waitUntil((async () => {
     let thu = null;
     try { thu = e.data.json(); } catch { /* gói tin hỏng: vẫn phải hiện thông báo */ }
-    const hien = self.registration.showNotification(thu?.so ? `Ngày ${thu.so}/365` : self.CAU_HINH.ten, {
-      body: thu?.cau || "Có lời nhắn mới, mở ra xem nhé.",
+    const hien = self.registration.showNotification(`${await tenMeo()} có tờ mới nè!`, {
+      body: thu?.dip ? `Hôm nay đặc biệt nha: ${thu.dip}.` : GOI[(thu?.so || 0) % GOI.length],
       icon: "icons/icon-192.png",
       tag: thu?.ngay || "loi-nhan", // cùng một ngày thì thay nhau, không hiện hai lần
       data: { ngay: thu?.ngay },

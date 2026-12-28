@@ -37,7 +37,7 @@ function toBia() {
   if (con > 0) {
     to.append(the("p", "thu-ngay", "Tờ đầu tiên còn"), the("p", "so", String(con)), the("p", "thang", "ngày nữa"));
     const d = ngayCua(ngayDau);
-    to.append(the("p", "", `8 giờ sáng ${THU[d.getDay()]}, ${d.getDate()}/${d.getMonth() + 1} mèo sẽ gọi.`));
+    to.append(the("p", "", `8 giờ sáng ${THU[d.getDay()]}, ${d.getDate()}/${d.getMonth() + 1} ${Meo.ten || "mèo"} sẽ gọi.`));
   } else {
     to.append(the("h1", "", ten), the("p", "", "Mỗi sáng 8 giờ có một tờ lịch mới."));
   }
@@ -95,6 +95,8 @@ function choBoc(to, xong) {
   to.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); boc(); } };
 }
 
+const nutThay = () => nut("Thay đồ cho mèo", () => TuDo.mo(manLich));
+
 async function manLich() {
   lich.classList.remove("gon");
   Meo.goi(false);
@@ -102,29 +104,31 @@ async function manLich() {
   navigator.clearAppBadge?.().catch(() => {});
   if (!ds.length) {
     chong.replaceChildren(toBia());
-    duoi.replaceChildren(nut("Gửi lại mã", manGuiMa, "nhe"));
+    duoi.replaceChildren(nutThay());
     return;
   }
-  const cuoi = ds.length - 1;
-  const xem = (i) => {
-    chong.replaceChildren(toNgay(ds[i]));
-    const hang = the("div", "lat");
-    const truoc = nut("Tờ trước", () => xem(i - 1)), sau = nut("Tờ sau", () => xem(i + 1));
-    truoc.disabled = i === 0;
-    sau.disabled = i === cuoi;
-    hang.append(truoc, sau);
-    duoi.replaceChildren(hang, nut("Gửi lại mã", manGuiMa, "nhe"));
-  };
-  if (nho.lay("da-boc") === ds[cuoi].ngay) return xem(cuoi);
-  // Có tờ mới: tờ cũ nằm trên, bóc ra mới thấy
-  const tren = cuoi > 0 ? toNgay(ds[cuoi - 1]) : toBia();
-  const moi = toNgay(ds[cuoi]);
+  // Tờ trên cùng là tờ bóc gần nhất. Lỡ mấy hôm thì bóc lần lượt từng tờ, không mất câu nào.
+  const daBoc = nho.lay("da-boc") || "", i = ds.filter((x) => x.ngay <= daBoc).length;
+  const tren = i ? toNgay(ds[i - 1]) : toBia();
+  if (i === ds.length) {
+    chong.replaceChildren(tren);
+    duoi.replaceChildren(nutThay());
+    return;
+  }
+  const moi = toNgay(ds[i]), con = ds.length - i;
   moi.setAttribute("aria-hidden", "true");
   chong.replaceChildren(moi, tren);
-  duoi.replaceChildren(the("p", "", "Kéo tờ lịch xuống để bóc."));
+  duoi.replaceChildren(the("p", "", con > 1 ? `Còn ${con} tờ chưa bóc, kéo xuống để bóc.` : "Kéo tờ lịch xuống để bóc."));
   Meo.goi(true);
-  choBoc(tren, () => { nho.ghi("da-boc", ds[cuoi].ngay); xem(cuoi); chong.firstChild.classList.add("hien"); });
+  choBoc(tren, async () => { nho.ghi("da-boc", ds[i].ngay); await manLich(); (chong.querySelector(".tren") || chong.lastChild).classList.add("hien"); });
 }
+
+// Giữ dải đỏ trên lịch 2 giây để lấy lại mã, phòng khi mã cũ bị thất lạc
+let giu;
+const dai = document.querySelector(".gay");
+dai.addEventListener("pointerdown", () => { giu = setTimeout(manGuiMa, 2000); });
+for (const ten of ["pointerup", "pointercancel", "pointerleave"]) dai.addEventListener(ten, () => clearTimeout(giu));
+dai.addEventListener("contextmenu", (e) => e.preventDefault());
 
 // ---------- hướng dẫn thêm vào màn hình chính ----------
 const HINH = {
@@ -201,14 +205,16 @@ async function manGuiMa() {
       if (navigator.share) await navigator.share({ text: ma });
       else { await navigator.clipboard.writeText(ma); gui.textContent = "Đã sao chép mã"; }
       nho.ghi("da-gui", dk.endpoint);
+      if (!xong.isConnected) duoi.append(xong);
     } catch (e) {
       if (e.name === "AbortError") return; // tự đóng bảng chia sẻ
       const o = the("textarea");
       o.value = ma; o.readOnly = true; o.rows = 4; o.style.width = "100%";
       gui.replaceWith(o); o.select();
+      duoi.append(xong);
     }
   });
-  duoi.replaceChildren(gui, xong);
+  duoi.replaceChildren(gui, ...(nho.lay("da-gui") === dk.endpoint ? [xong] : []));
 }
 
 // ---------- bắt đầu ----------
@@ -221,13 +227,13 @@ async function batDau() {
   }
   await navigator.serviceWorker.register("sw.js");
   const reg = await navigator.serviceWorker.ready;
-  navigator.serviceWorker.onmessage = (e) => { if (e.data === "co-thu-moi") manLich(); };
+  navigator.serviceWorker.onmessage = (e) => { if (e.data === "co-thu-moi" && !TuDo.dangMo) manLich(); };
   const dk = await reg.pushManager.getSubscription();
   if (!dk) return manBat(reg);
   if (nho.lay("da-gui") !== dk.endpoint) return manGuiMa();
   manLich();
 }
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && !lich.classList.contains("gon") && !chong.querySelector(".roi")) manLich();
+  if (!document.hidden && !TuDo.dangMo && !lich.classList.contains("gon") && !chong.querySelector(".roi")) manLich();
 });
 batDau();
