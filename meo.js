@@ -1,0 +1,135 @@
+"use strict";
+// Mèo vàng: thở, chớp mắt, vẫy tai, đuôi đung đưa, mắt nhìn theo tay, chạm vào thì gừ gừ.
+const Meo = (() => {
+  const $ = (id) => document.getElementById(id);
+  const lich = $("lich"), noi = $("noi"), bay = $("bay");
+  const tinh = matchMedia("(prefers-reduced-motion: reduce)");
+  const ngau = (a, b) => a + Math.random() * (b - a);
+  let hen, dangGoi = false, chamCuoi = performance.now(), epDem = null, lan = 0;
+
+  // ---------- giờ giấc: đêm mèo ngủ, để yên lâu mèo cũng gật gù ----------
+  const khuya = () => epDem ?? (new Date().getHours() >= 22 || new Date().getHours() < 6);
+  function xemGio() {
+    const dem = khuya();
+    document.documentElement.classList.toggle("dem", dem);
+    $("mauNen")?.setAttribute("content", dem ? "#37457A" : "#BFE4F3");
+    const lau = performance.now() - chamCuoi;
+    lich.classList.toggle("ngu", !dangGoi && lau > (dem ? 7000 : 40000) || (dem && !dangGoi && lan === 0));
+  }
+  const ngu = () => lich.classList.contains("ngu") && !lich.classList.contains("vui");
+
+  // ---------- nói, tim, xu ----------
+  function noiCau(chu, giu) {
+    clearTimeout(noi.hen);
+    noi.textContent = chu;
+    noi.classList.add("hien");
+    if (!giu) noi.hen = setTimeout(() => (dangGoi ? noiCau("Có tờ mới nè!", true) : noi.classList.remove("hien")), 1700);
+  }
+  function tha(so, tao) {
+    if (tinh.matches) return;
+    for (let i = 0; i < so; i++) {
+      const e = tao(i);
+      e.onanimationend = () => e.remove();
+      bay.append(e);
+    }
+  }
+  function kieu(e, k, x, y, t, tre) {
+    for (const [ten, v] of [["--k", k], ["--x", `${x}px`], ["--y", `${y}px`], ["--t", `${t}s`], ["--tre", `${tre}s`]]) e.style.setProperty(ten, v);
+    return e;
+  }
+  const xu = () => tha(12, (i) => {
+    const e = document.createElement("span");
+    e.className = "xu";
+    e.innerHTML = '<svg viewBox="0 0 30 30"><ellipse cx="15" cy="18.500" rx="5" ry="4"/><circle cx="9" cy="13.500" r="2.100"/><circle cx="13" cy="10.300" r="2.100"/><circle cx="17.500" cy="10.300" r="2.100"/><circle cx="21" cy="13.500" r="2.100"/></svg>';
+    return kieu(e, "xu", (i - 5.5) * 27 + ngau(-12, 12), ngau(-150, -70), ngau(1.2, 1.7), ngau(0, .22));
+  });
+  const tim = () => tha(5, (i) => {
+    const e = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    e.setAttribute("class", "tim"); e.setAttribute("viewBox", "0 0 24 22");
+    e.innerHTML = '<path d="M12 21C4 15 1 11 1 6.800A5.800 5.800 0 0 1 12 4.400A5.800 5.800 0 0 1 23 6.800C23 11 20 15 12 21Z"/>';
+    return kieu(e, "tim", (i - 2) * 40 + ngau(-10, 10), ngau(-150, -100), ngau(1, 1.5), i * .07);
+  });
+
+  function vui(ms) {
+    clearTimeout(hen);
+    lich.classList.add("vui");
+    hen = setTimeout(() => lich.classList.remove("vui"), ms);
+  }
+  function xoa() {
+    const cau = ["Meo~", "Gừ gừ…", "Xoa nữa đi", "Thích ghê"];
+    if (ngu()) noiCau("Hửm? Meo…"); else noiCau(cau[lan % cau.length]);
+    lan++;
+    chamCuoi = performance.now();
+    vui(1500); tim(); vayTai(); xemGio();
+  }
+  $("meo").addEventListener("pointerdown", xoa);
+
+  // ---------- chớp mắt, vẫy tai ----------
+  const chay = (e, lop) => { e.classList.remove(lop); e.getBoundingClientRect(); e.classList.add(lop); };
+  function chop() {
+    chay($("matMo"), "chop");
+    if (Math.random() < .25) setTimeout(() => chay($("matMo"), "chop"), 260);
+    setTimeout(chop, ngau(1900, 5200));
+  }
+  function vayTai() { chay($(Math.random() < .5 ? "taiT" : "taiP"), "vay"); }
+  (function lapTai() { setTimeout(() => { vayTai(); lapTai(); }, ngau(3000, 8000)); })();
+  setTimeout(chop, 1200);
+
+  // ---------- mắt nhìn theo ngón tay ----------
+  let mx = 0, my = 0, x = 0, y = 0, lucNhin = 0;
+  function nhin(e) {
+    const r = $("dauMeo").getBoundingClientRect();
+    const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height * .6), xa = Math.hypot(dx, dy) || 1;
+    const manh = Math.min(xa / 120, 1);
+    mx = dx / xa * manh; my = dy / xa * manh;
+    lucNhin = performance.now();
+    if (e.type === "pointerdown") { chamCuoi = lucNhin; lan ||= khuya() ? 0 : 1; }
+  }
+  addEventListener("pointermove", nhin, { passive: true });
+  addEventListener("pointerdown", nhin, { passive: true });
+  setInterval(() => {
+    xemGio();
+    if (performance.now() - lucNhin < 2600) return;
+    if (dangGoi && Math.random() < .6) { mx = .25; my = 1; } // liếc xuống tờ lịch
+    else if (Math.random() < .55) { mx = ngau(-1, 1); my = ngau(-.5, .7); } else mx = my = 0;
+  }, 1500);
+
+  // ---------- đuôi: từng đốt lắc trễ hơn đốt trước ----------
+  const NGHI = [-52, -72, -94, -112, -104, -72, -30], DOT = 17.5;
+  function veDuoi(t, bien) {
+    const p = [[304, 150]];
+    NGHI.forEach((g, i) => {
+      const a = (g + Math.sin(t - i * .62) * (2 + i * 3.6) * bien) * Math.PI / 180, [px, py] = p[i];
+      p.push([px + Math.cos(a) * DOT, py + Math.sin(a) * DOT]);
+    });
+    const n = (v) => v.toFixed(1), doan = (i) => {
+      const [a, b, c, d] = [p[Math.max(i - 1, 0)], p[i], p[i + 1], p[Math.min(i + 2, p.length - 1)]];
+      return `C${n(b[0] + (c[0] - a[0]) / 6)} ${n(b[1] + (c[1] - a[1]) / 6)} ${n(c[0] - (d[0] - b[0]) / 6)} ${n(c[1] - (d[1] - b[1]) / 6)} ${n(c[0])} ${n(c[1])}`;
+    };
+    const tu = (dau, cuoi) => { let s = `M${n(p[dau][0])} ${n(p[dau][1])}`; for (let i = dau; i < cuoi; i++) s += doan(i); return s; };
+    $("d1").setAttribute("d", tu(0, 7)); $("d2").setAttribute("d", tu(0, 6)); $("d3").setAttribute("d", tu(6, 7));
+  }
+  let pha = 0, truoc = 0, bien = 1;
+  function khung(luc) {
+    const dt = Math.min((luc - truoc) / 1000, .05); truoc = luc;
+    const say = ngu(), hung = lich.classList.contains("vui") || dangGoi;
+    pha += dt * (say ? .7 : hung ? 5.2 : 2.1);
+    bien += ((say ? .35 : hung ? 1.25 : 1) - bien) * dt * 3;
+    veDuoi(pha, bien);
+    const [tx, ty] = say ? [0, .5] : [mx, my], k = 1 - Math.exp(-dt * 9);
+    x += (tx - x) * k; y += (ty - y) * k;
+    const nhun = say ? Math.sin(luc / 800) * 1.6 + 2 : lich.classList.contains("vui") ? -Math.abs(Math.sin(luc / 170)) * 4 : 0;
+    $("dauMeo").setAttribute("transform", `translate(${(x * 2).toFixed(2)} ${(y * 1.5 + nhun).toFixed(2)}) rotate(${(x * 3.5 + (say ? 4 : 0)).toFixed(2)} 150 170)`);
+    $("matMeo").setAttribute("transform", `translate(${(x * 6).toFixed(2)} ${(y * 4).toFixed(2)})`);
+    $("conNguoi").setAttribute("transform", `translate(${(x * 3).toFixed(2)} ${(y * 2.5).toFixed(2)})`);
+    requestAnimationFrame(khung);
+  }
+  veDuoi(0, 1); xemGio();
+  if (!tinh.matches) requestAnimationFrame(khung);
+
+  return {
+    goi(co) { dangGoi = co; lich.classList.toggle("goi", co); if (co) noiCau("Có tờ mới nè!", true); else noi.classList.remove("hien"); xemGio(); },
+    thuong() { chamCuoi = performance.now(); lan ||= 1; vui(2400); xu(); xemGio(); },
+    dem(co) { epDem = co; lan = 0; chamCuoi = performance.now(); xemGio(); },
+  };
+})();

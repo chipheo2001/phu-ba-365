@@ -63,13 +63,6 @@ async function docThu() {
 }
 
 // ---------- bóc lịch ----------
-function meoVui() {
-  lich.classList.remove("vui");
-  void lich.offsetWidth;
-  lich.classList.add("vui");
-  setTimeout(() => lich.classList.remove("vui"), 1800);
-}
-
 function choBoc(to, xong) {
   let y0 = null, da = false;
   to.classList.add("tren");
@@ -80,13 +73,15 @@ function choBoc(to, xong) {
     if (da) return;
     da = true;
     to.classList.add("roi");
-    meoVui();
-    setTimeout(() => { to.remove(); xong(); }, 640);
+    Meo.goi(false);
+    Meo.thuong();
+    setTimeout(() => { to.remove(); xong(); }, 780);
   };
   to.onpointerdown = (e) => { y0 = e.clientY; try { to.setPointerCapture(e.pointerId); } catch { /* kệ */ } };
   to.onpointermove = (e) => {
     if (y0 === null || da) return;
     const keo = Math.max(0, e.clientY - y0);
+    to.classList.add("keo");
     to.style.transform = `translateY(${keo * 0.5}px) rotate(${Math.min(keo / 22, 8)}deg)`;
   };
   to.onpointerup = (e) => {
@@ -94,14 +89,15 @@ function choBoc(to, xong) {
     const keo = e.clientY - y0;
     y0 = null;
     if (keo > 50 || Math.abs(keo) < 8) boc(); // kéo xuống hoặc chạm
-    else to.style.transform = "";
+    else { to.style.transform = ""; to.classList.remove("keo"); }
   };
-  to.onpointercancel = () => { y0 = null; if (!da) to.style.transform = ""; };
+  to.onpointercancel = () => { y0 = null; if (!da) { to.style.transform = ""; to.classList.remove("keo"); } };
   to.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); boc(); } };
 }
 
 async function manLich() {
   lich.classList.remove("gon");
+  Meo.goi(false);
   const ds = await docThu();
   navigator.clearAppBadge?.().catch(() => {});
   if (!ds.length) {
@@ -125,8 +121,9 @@ async function manLich() {
   const moi = toNgay(ds[cuoi]);
   moi.setAttribute("aria-hidden", "true");
   chong.replaceChildren(moi, tren);
-  duoi.replaceChildren(the("p", "", "Có tờ mới rồi, kéo xuống để bóc."));
-  choBoc(tren, () => { nho.ghi("da-boc", ds[cuoi].ngay); xem(cuoi); });
+  duoi.replaceChildren(the("p", "", "Kéo tờ lịch xuống để bóc."));
+  Meo.goi(true);
+  choBoc(tren, () => { nho.ghi("da-boc", ds[cuoi].ngay); xem(cuoi); chong.firstChild.classList.add("hien"); });
 }
 
 // ---------- hướng dẫn thêm vào màn hình chính ----------
@@ -143,6 +140,7 @@ function bia(tieuDe, chu) {
   const to = the("article", "to bia");
   to.append(the("h1", "", tieuDe), the("p", "", chu));
   lich.classList.add("gon");
+  Meo.goi(false);
   chong.replaceChildren(to);
 }
 
@@ -180,7 +178,7 @@ function manBat(reg, loi) {
     try {
       await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: khoaNhiPhan(khoaCongKhai) });
       reg.showNotification("Mèo gọi thử", { body: "Thấy dòng này là được rồi. Còn một bước nữa: gửi mã.", icon: "icons/icon-192.png", tag: "thu-nghiem" });
-      meoVui();
+      Meo.thuong();
       manGuiMa();
     } catch {
       manBat(reg, Notification.permission === "denied"
