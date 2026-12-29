@@ -29,7 +29,7 @@ const Meo = (() => {
     ["--tuong", "--nang", "--bong"].forEach((b, i) => (dem ? goc.style.removeProperty(b) : goc.style.setProperty(b, mau[i])));
     $("mauNen")?.setAttribute("content", dem ? "#37457A" : mau[0]);
     const lau = performance.now() - chamCuoi;
-    lich.classList.toggle("ngu", dang === "nam" && (!dangGoi && lau > (dem ? 11000 : 90000) || (dem && !dangGoi && lan === 0)));
+    lich.classList.toggle("ngu", dang === "nam" && (!dangGoi && lau > (dem ? 11000 : 180000) || (dem && !dangGoi && lan === 0)));
   }
   const ngu = () => lich.classList.contains("ngu") && !lich.classList.contains("vui");
 
@@ -77,17 +77,15 @@ const Meo = (() => {
     chamCuoi = performance.now();
     vui(1500); tim(); vayTai(); xemGio();
   }
-  // chạm chỗ nào phản ứng chỗ đó; đang ngủ khuya thì dụi mắt đã
+  // chạm chỗ nào diễn trò chỗ đó; đang ngủ thì dậy đã
   $("meo").addEventListener("pointerdown", (ev) => {
-    const cho = dang === "nam" ? ev.target.closest?.(".dau-meo,.chan,.duoi-meo,.minh") : null, D = self.DongTac;
-    if (!cho || !D || tinh.matches) return xoa();
-    if (ngu()) { noiCau("Hửm? Meo…"); lan++; chamCuoi = performance.now(); xemGio(); D.dien(khuya() ? "duimat" : "ngap"); return; }
-    if (cho.matches(".chan")) { nhanCham("Đập tay nè!"); D.dien(cho.id === "chanT" ? "daptayT" : "daptayP"); }
-    else if (cho.matches(".duoi-meo")) { nhanCham("Ê, cái đuôi!"); D.dien("duoi"); }
-    else if (cho.matches(".minh")) { nhanCham("Xoa bụng đi"); D.dien("ngua"); }
-    else { xoa(); D.dien("dui"); }
+    const cho = ev.target.closest?.(".dau-meo,.chan,.duoi-meo,.minh"), D = self.DongTac;
+    if (dang !== "nam" || !cho || !D || tinh.matches) return xoa();
+    const vuaNgu = ngu();
+    lan++; chamCuoi = performance.now(); xemGio();
+    if (vuaNgu) { noiCau("Hửm? Meo…"); D.dien(khuya() ? "duimat" : "ngap"); } else D.cham(cho);
   });
-  function nhanCham(chu) { lan++; chamCuoi = performance.now(); noiCau(chu); xemGio(); }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { chamCuoi = performance.now(); xemGio(); } });
 
   // ---------- chớp mắt, vẫy tai ----------
   const chay = (e, lop) => { e.classList.remove(lop); e.getBoundingClientRect(); e.classList.add(lop); };
@@ -146,9 +144,10 @@ const Meo = (() => {
 
   return {
     get dang() { return dang; },
-    get roi() { return dang === "nam" && !dangGoi && !ngu() && !lich.classList.contains("vui") && !document.hidden && !document.body.classList.contains("cophong"); },
+    get dangGoi() { return dangGoi; },
+    get roi() { return !ngu() && !lich.classList.contains("vui") && !document.hidden && !document.body.classList.contains("cophong"); },
     get khuya() { return khuya(); },
-    noi: noiCau, tim, tinh,
+    noi: noiCau, xoa, tim, tinh,
     goi(co) { if (co) self.DongTac?.dung(); dangGoi = co; lich.classList.toggle("goi", co); if (co) noiCau("Có tờ mới nè!", true); else noi.classList.remove("hien"); xemGio(); },
     thuong() { chamCuoi = performance.now(); lan ||= 1; vui(2400); xu(); xemGio(); },
     get chon() { return chon; },

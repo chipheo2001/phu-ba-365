@@ -313,6 +313,7 @@ async function henGiau(moApp) {
   }, 2800); // sau màn sinh nhật, nếu có
 }
 document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) navigator.serviceWorker?.getRegistration().then((r) => r?.update()).catch(() => {}); // có bản mới thì sw.js tự nạp lại trang
   if (!document.hidden && !ban() && !lich.classList.contains("gon") && !chong.querySelector(".roi")) manLich().then(() => henGiau(true)).then(async () => chamMay(await navigator.serviceWorker.ready));
 });
 batDau();
