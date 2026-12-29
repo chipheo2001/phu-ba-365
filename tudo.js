@@ -51,7 +51,9 @@ const TuDo = (() => {
 
   // ---------- ảnh khoe mèo ----------
   async function chup(b) {
-    b.disabled = true;
+    const cu = b.textContent;
+    if (b.dang) return;
+    b.dang = true;
     try {
       const W = 1080, H = 1350, cv = e("canvas"), g = cv.getContext("2d"), mau = VeMeo.NEN[Meo.chon.nen].mau;
       cv.width = W; cv.height = H;
@@ -72,8 +74,8 @@ const TuDo = (() => {
       if (navigator.canShare?.({ files: [tep] })) await navigator.share({ files: [tep] });
       else { const a = e("a"); a.href = URL.createObjectURL(tep); a.download = tep.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
     } catch (loi) {
-      if (loi.name !== "AbortError") { b.textContent = "Chưa chụp được, thử lại"; setTimeout(() => (b.textContent = "Chụp ảnh khoe"), 2500); }
-    } finally { b.disabled = false; }
+      if (loi.name !== "AbortError") { b.textContent = "Chưa chụp được, thử lại"; setTimeout(() => (b.textContent = cu), 2500); }
+    } finally { b.dang = false; }
   }
 
   function dong() {
@@ -97,7 +99,7 @@ const TuDo = (() => {
       dau.append(o, nut("Xong", dong));
       tab.setAttribute("role", "tablist");
       for (const [k, ten] of VeMeo.LOAI) { const b = nut(ten, () => chonLoai(k)); b.dataset.k = k; b.setAttribute("role", "tab"); tab.append(b); }
-      const anh = nut("Chụp ảnh khoe", () => chup(anh));
+      const anh = nut("Chụp ảnh", () => Dai4.mo(chup));
       duoi.append(nut("Phối ngẫu nhiên", ngauNhien, "phoi"), anh);
       hop.replaceChildren(dau, tab, e("div", "ke"), duoi);
       hop.hidden = false;

@@ -1,5 +1,5 @@
 "use strict";
-const { khoaCongKhai, ngayDau, ten } = self.CAU_HINH;
+const { khoaCongKhai, ngayDau, ten, mayGui } = self.CAU_HINH;
 const $ = (id) => document.getElementById(id);
 const lich = $("lich"), chong = $("chong"), duoi = $("duoi");
 const THU = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
@@ -9,6 +9,7 @@ const THANG = ["Một", "Hai", "Ba", "Tư", "Năm", "Sáu", "Bảy", "Tám", "Ch
 const nho = {
   lay(k) { try { return localStorage.getItem(k); } catch { return null; } },
   ghi(k, v) { try { localStorage.setItem(k, v); } catch { /* chế độ riêng tư */ } },
+  xoa(k) { try { localStorage.removeItem(k); } catch { /* chế độ riêng tư */ } },
 };
 const ngayCua = (iso) => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d); };
 function the(ten, lop, chu) {
@@ -53,10 +54,18 @@ function toNgay(thu) {
   return to;
 }
 
+const quenHet = () => { for (const k of ["da-boc", "cap-tiem", "dieu-uoc", "da-thuMo", "da-qua", "da-phieu", "da-que", "da-bi", "sn-2027-02-07"]) nho.xoa(k); };
 async function docThu() {
   if (!("caches" in window)) return [];
   const kho = await caches.open("thu");
   const ds = await Promise.all((await kho.keys()).map(async (k) => (await kho.match(k)).json()));
+  // Máy thử: trước ngày đầu chỉ giữ tờ diễn tập, từ ngày đầu chỉ giữ tờ thật
+  const daToi = new Date() >= ngayCua(ngayDau), bo = ds.filter((x) => !!x.dienTap === daToi);
+  if (bo.length && bo.length < ds.length) {
+    for (const x of bo) for (const k of await kho.keys()) if (k.url.endsWith(`/${x.ngay}.json`)) await kho.delete(k);
+    quenHet();
+    return docThu();
+  }
   return ds.sort((a, b) => (a.ngay < b.ngay ? -1 : 1));
 }
 
@@ -93,7 +102,37 @@ function choBoc(to, xong) {
   to.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); boc(); } };
 }
 
-const nutThay = () => nut("Thay đồ cho mèo", () => TuDo.mo(manLich));
+const nutThay = () => nut("Thay đồ cho mèo", () => { Meo.tam(null); TuDo.mo(async () => { await manLich(); Giau.sauThayDo(manLich); }); });
+
+// Một nút thay đồ, hai bên là hai món đồ vật chạm được: hộp thư và tiệm
+async function hangDuoi() {
+  const hang = the("div", "hang"), thu = await HopThu.dem();
+  const vat = (html, ten, so, cham, viec) => {
+    const b = nut("", viec, "vat" + (cham ? " cham" : ""));
+    b.innerHTML = html; b.append(the("span", "", so)); b.setAttribute("aria-label", ten);
+    return b;
+  };
+  if (thu.tong) hang.append(vat(HopThu.icon, `Hộp thư, ${thu.moi} lá chưa mở`, `${thu.moi} thư`, false, () => HopThu.mo(manLich)));
+  hang.append(nutThay());
+  if (Tiem.xu) hang.append(vat(Tiem.icon, `Tiệm của Phú Bà, ${Tiem.xu} xu`, `${Tiem.xu} xu`, Tiem.lenDoi, () => Tiem.mo(manLich)));
+  return hang;
+}
+// Món mèo để trên tờ lịch: gói quà, phiếu cào, ống quẻ. Chưa chạm thì hôm sau vẫn còn, trừ quẻ chỉ linh trong ngày.
+async function danMon(to) {
+  const ngay = Kho.ngay, dan = the("div", "dan");
+  const them = (html, ten, viec) => { const b = nut("", viec, "mondan"); b.innerHTML = html; b.setAttribute("aria-label", ten); dan.append(b); };
+  const [qua, phieu, que] = await Promise.all(["qua", "phieu", "que"].map((k) => Kho.cho(k)));
+  if (qua.length) them(Qua.hinh("goi"), "Mèo tha quà về, chạm để mở", () => Qua.mo(qua[0], manLich));
+  if (phieu.length) them(Phieu.VE, "Phiếu cào", () => Phieu.mo(phieu[0], manLich));
+  const nay = que.find((x) => x.tu === ngay);
+  if (nay) them(Que.NHO, "Rút quẻ", () => Que.mo(nay, manLich));
+  if (dan.children.length) to.append(dan);
+}
+const laSinhNhat = (x) => x?.ngay.slice(5) === "02-07";
+
+let henSau;
+function sauDo(viec, ms) { clearTimeout(henSau); henSau = setTimeout(() => { if (!ban()) viec(); }, ms); }
+const ban = () => TuDo.dangMo || Phong.dangMo; // đang ở phòng khác thì đừng vẽ lại lịch
 
 async function manLich() {
   lich.classList.remove("gon");
@@ -108,9 +147,18 @@ async function manLich() {
   // Tờ trên cùng là tờ bóc gần nhất. Lỡ mấy hôm thì bóc lần lượt từng tờ, không mất câu nào.
   const daBoc = nho.lay("da-boc") || "", i = ds.filter((x) => x.ngay <= daBoc).length;
   const tren = i ? toNgay(ds[i - 1]) : toBia();
+  Tiem.capNhat(i ? ds[i - 1].so : 0, i);
+  Kho.ngay = i ? ds[i - 1].ngay : "";
+  Meo.tam(laSinhNhat(ds[i - 1]) ? { mu: "sinhnhat" } : null);
+  // Vừa bóc tờ sinh nhật (kể cả khi đang bóc bù) thì mở màn thổi nến, đến khi thổi xong mới thôi
+  const khoaSn = `sn-${ds[i - 1]?.ngay}`, choNen = laSinhNhat(ds[i - 1]) && !nho.lay(khoaSn);
+  if (choNen) sauDo(() => SinhNhat.mo(() => nho.ghi(khoaSn, 1), manLich), 1500);
   if (i === ds.length) {
+    await danMon(tren);
     chong.replaceChildren(tren);
-    duoi.replaceChildren(nutThay());
+    duoi.replaceChildren(await hangDuoi());
+    if (Uoc.toiHan) sauDo(() => Uoc.tra(manLich), 2200);
+    else if (!choNen && Tiem.lenDoi && Tiem.xu > 1) Meo.nhac("Tiệm lên đời rồi!");
     return;
   }
   const moi = toNgay(ds[i]), con = ds.length - i;
@@ -121,10 +169,10 @@ async function manLich() {
   choBoc(tren, async () => { nho.ghi("da-boc", ds[i].ngay); await manLich(); (chong.querySelector(".tren") || chong.lastChild).classList.add("hien"); });
 }
 
-// Giữ dải đỏ trên lịch 2 giây để lấy lại mã, phòng khi mã cũ bị thất lạc
+// Giữ dải đỏ trên lịch 2 giây để mở lại màn đăng ký, phòng khi cần sửa
 let giu;
 const dai = document.querySelector(".gay");
-dai.addEventListener("pointerdown", () => { giu = setTimeout(manGuiMa, 2000); });
+dai.addEventListener("pointerdown", () => { giu = setTimeout(async () => manBat(await navigator.serviceWorker.ready, "", true), 2000); });
 for (const ten of ["pointerup", "pointercancel", "pointerleave"]) dai.addEventListener(ten, () => clearTimeout(giu));
 dai.addEventListener("contextmenu", (e) => e.preventDefault());
 
@@ -163,56 +211,71 @@ function manThem() {
     "Mở icon <b>con mèo</b> vừa hiện trên màn hình chính."));
 }
 
-// ---------- bật thông báo và gửi mã ----------
+// ---------- đăng ký với máy gửi ----------
 function khoaNhiPhan(b64) {
   const s = atob((b64 + "=".repeat((4 - (b64.length % 4)) % 4)).replace(/-/g, "+").replace(/_/g, "/"));
   return Uint8Array.from(s, (c) => c.charCodeAt(0));
 }
-function maDangKy(dk) {
-  const goi = JSON.stringify({ v: 1, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, dk: dk.toJSON() });
-  return "PB365." + btoa(goi).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const muiGio = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
+const dungKhoa = (dk) => { const k = dk.options?.applicationServerKey, m = khoaNhiPhan(khoaCongKhai); return !k || (k.byteLength === m.length && new Uint8Array(k).every((x, i) => x === m[i])); };
+async function goiMay(duong, x) {
+  const r = await fetch(mayGui + duong, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(x) });
+  return { ma: r.status, ...(await r.json().catch(() => ({}))) };
 }
+async function ghiDanh(dk, matKhau) {
+  const kq = await goiMay("/dangky", { matKhau, dk: dk.toJSON(), tz: muiGio() });
+  if (kq.ma === 200) { nho.ghi("da-gui", dk.endpoint); nho.ghi("mat-khau", matKhau); }
+  return kq;
+}
+const LOI_MAY = { 403: "Sai mật khẩu rồi. Hỏi lại người đưa link cho bạn nha.", 429: "Thử sai nhiều lần quá, một tiếng nữa quay lại nha.", 503: "Mèo chưa dậy. Nhắn người đưa link cho bạn giúp mèo." };
 
-function manBat(reg, loi) {
+async function manBat(reg, loi, coLich) {
+  const cu = await reg.pushManager.getSubscription();
+  if (cu && !dungKhoa(cu)) await cu.unsubscribe(); // đăng ký từ máy gửi cũ
   bia(ten, "Mỗi sáng 8 giờ, mèo gửi bạn một tờ lịch có lời nhắn.");
+  const o = the("input", "matkhau"), bao = the("p", "", loi || "");
+  o.placeholder = "Mật khẩu của mèo"; o.setAttribute("aria-label", "Mật khẩu của mèo"); o.value = nho.lay("mat-khau") || "";
+  o.maxLength = 60; o.autocomplete = "off"; o.autocapitalize = "none"; o.spellcheck = false; o.enterKeyHint = "go";
   const b = nut("Nhận lời nhắn mỗi sáng", async () => {
-    b.disabled = true;
+    if (!o.value.trim()) { bao.textContent = "Gõ mật khẩu của mèo trước đã."; o.focus(); return; }
+    b.disabled = true; bao.textContent = "";
+    let dk;
+    const ghi = () => reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: khoaNhiPhan(khoaCongKhai) });
     try {
-      await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: khoaNhiPhan(khoaCongKhai) });
-      reg.showNotification("Mèo gọi thử", { body: "Thấy dòng này là được rồi. Còn một bước nữa: gửi mã.", icon: "icons/icon-192.png", tag: "thu-nghiem" });
-      Meo.thuong();
-      manGuiMa();
+      try { dk = await ghi(); }
+      catch (e) { const cu2 = await reg.pushManager.getSubscription(); if (!cu2) throw e; await cu2.unsubscribe(); dk = await ghi(); } // còn dính đăng ký cũ
+      if (!nho.lay("mat-khau")) { await Promise.all(["thu", "kem"].map((k) => caches.delete(k))); quenHet(); } // lần đầu ghi danh: bắt đầu từ tờ trắng
     } catch {
-      manBat(reg, Notification.permission === "denied"
+      bao.textContent = Notification.permission === "denied"
         ? `Thông báo đang bị chặn. Vào Cài đặt > Thông báo > ${ten}, bật Cho phép thông báo rồi mở lại.`
-        : "Chưa bật được. Kiểm tra mạng rồi bấm lại.");
+        : "Chưa bật được thông báo. Kiểm tra mạng rồi bấm lại.";
+      b.disabled = false; return;
     }
+    let kq = { ma: 0 };
+    try { kq = await ghiDanh(dk, o.value.trim()); } catch { /* mất mạng */ }
+    b.disabled = false;
+    if (kq.ma !== 200) { bao.textContent = LOI_MAY[kq.ma] || "Mạng đang chập chờn, bấm lại giúp mèo."; return; }
+    Meo.thuong();
+    manLich();
   });
-  duoi.replaceChildren(...(loi ? [the("p", "", loi)] : []), b);
+  o.onkeydown = (e) => { if (e.key === "Enter") { o.blur(); b.click(); } };
+  duoi.replaceChildren(o, b, bao, ...(coLich ? [nut("Về lịch", manLich, "nhe")] : []));
 }
 
-async function manGuiMa() {
-  const reg = await navigator.serviceWorker.ready;
-  const dk = await reg.pushManager.getSubscription();
-  if (!dk) return manBat(reg);
-  bia("Còn một bước", "Gửi mã này cho người đã đưa link cho bạn.");
-  const ma = maDangKy(dk);
-  const xong = nut("Xong, xem lịch", () => { nho.ghi("da-gui", dk.endpoint); manLich(); }, "nhe");
-  const gui = nut("Gửi mã", async () => {
-    try {
-      if (navigator.share) await navigator.share({ text: ma });
-      else { await navigator.clipboard.writeText(ma); gui.textContent = "Đã sao chép mã"; }
-      nho.ghi("da-gui", dk.endpoint);
-      if (!xong.isConnected) duoi.append(xong);
-    } catch (e) {
-      if (e.name === "AbortError") return; // tự đóng bảng chia sẻ
-      const o = the("textarea");
-      o.value = ma; o.readOnly = true; o.rows = 4; o.style.width = "100%";
-      gui.replaceWith(o); o.select();
-      duoi.append(xong);
-    }
-  });
-  duoi.replaceChildren(gui, ...(nho.lay("da-gui") === dk.endpoint ? [xong] : []));
+// Mỗi lần mở app: báo múi giờ hiện tại. Máy gửi quên máy này thì tự ghi danh lại.
+let chamCuoi = 0;
+async function chamMay(reg) {
+  if (Date.now() - chamCuoi < 600000) return;
+  chamCuoi = Date.now();
+  try {
+    const dk = await reg.pushManager.getSubscription();
+    if (!dk) return;
+    const kq = dungKhoa(dk) ? await goiMay("/cham", { endpoint: dk.endpoint, tz: muiGio() }) : { ma: 200, biet: false };
+    if (kq.ma !== 200 || kq.biet) return;
+    const mk = nho.lay("mat-khau");
+    if (mk && dungKhoa(dk) && (await ghiDanh(dk, mk)).ma === 200) return;
+    if (!ban()) manBat(reg, "Mèo cần bạn bật lại thông báo.");
+  } catch { chamCuoi = 0; /* mất mạng: lần sau mở app báo lại */ }
 }
 
 // ---------- bắt đầu ----------
@@ -225,13 +288,21 @@ async function batDau() {
   }
   await navigator.serviceWorker.register("sw.js");
   const reg = await navigator.serviceWorker.ready;
-  navigator.serviceWorker.onmessage = (e) => { if (e.data === "co-thu-moi" && !TuDo.dangMo) manLich(); };
+  navigator.serviceWorker.onmessage = (e) => { if (e.data === "co-thu-moi" && !ban()) manLich(); };
   const dk = await reg.pushManager.getSubscription();
-  if (!dk) return manBat(reg);
-  if (nho.lay("da-gui") !== dk.endpoint) return manGuiMa();
-  manLich();
+  if (!dk || nho.lay("da-gui") !== dk.endpoint) manBat(reg);
+  else { await manLich(); chamMay(reg); }
+  Giau.canh(manLich, ban);
+  henGiau();
+}
+// Vài lời nhắn giấu lòi ra lúc mở app; đợi mèo chào xong đã
+let henMo;
+async function henGiau() {
+  const con = (await docThu()).filter((x) => x.ngay > (nho.lay("da-boc") || "")).length;
+  clearTimeout(henMo);
+  henMo = setTimeout(() => { if (!ban()) Giau.lucMo(manLich, con); }, 2800); // sau màn sinh nhật, nếu có
 }
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && !TuDo.dangMo && !lich.classList.contains("gon") && !chong.querySelector(".roi")) manLich();
+  if (!document.hidden && !ban() && !lich.classList.contains("gon") && !chong.querySelector(".roi")) manLich().then(henGiau).then(async () => chamMay(await navigator.serviceWorker.ready));
 });
 batDau();

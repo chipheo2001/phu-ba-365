@@ -6,7 +6,7 @@ const Meo = (() => {
   const tinh = matchMedia("(prefers-reduced-motion: reduce)");
   const ngau = (a, b) => a + Math.random() * (b - a);
   // ---------- bộ đồ đang mặc, lưu trên máy ----------
-  let chon = { ...VeMeo.MAC_DINH }, ten = "", dang = "nam";
+  let chon = { ...VeMeo.MAC_DINH }, ten = "", dang = "nam", tamThoi = null;
   try {
     const cu = JSON.parse(localStorage.getItem("meo") || "{}");
     for (const [k, , D] of VeMeo.LOAI) if (D[cu.chon?.[k]]) chon[k] = cu.chon[k];
@@ -15,7 +15,7 @@ const Meo = (() => {
   const luu = () => { try { localStorage.setItem("meo", JSON.stringify({ chon, ten })); } catch { /* kệ */ } };
   function ve() {
     $("meo").setAttribute("viewBox", VeMeo.KHUNG[dang]);
-    $("meo").innerHTML = VeMeo[dang](chon);
+    $("meo").innerHTML = VeMeo[dang]({ ...chon, ...tamThoi });
   }
   ve();
 
@@ -135,6 +135,8 @@ const Meo = (() => {
     goi(co) { dangGoi = co; lich.classList.toggle("goi", co); if (co) noiCau("Có tờ mới nè!", true); else noi.classList.remove("hien"); xemGio(); },
     thuong() { chamCuoi = performance.now(); lan ||= 1; vui(2400); xu(); xemGio(); },
     get chon() { return chon; },
+    tam(o) { if (JSON.stringify(o) !== JSON.stringify(tamThoi)) { tamThoi = o; ve(); } }, // món mặc tạm ngày lễ, không lưu
+    nhac(chu) { noiCau(chu); },
     get ten() { return ten; },
     datTen(t) {
       ten = t.trim().slice(0, 16); luu();
