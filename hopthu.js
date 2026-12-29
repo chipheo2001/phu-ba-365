@@ -6,7 +6,8 @@ const HopThu = (() => {
   const bi = (mau, mo) => `<svg viewBox="0 0 80 58" aria-hidden="true"><rect x="2" y="${mo ? 14 : 4}" width="76" height="${mo ? 42 : 52}" rx="8" fill="${mau}"/>${mo ? '<path d="M2 20L40 2L78 20Z" fill="#000" opacity=".1"/>' : '<path d="M5 8L40 34L75 8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 47C31 40 31 32 36.500 32Q39.500 32 40 35Q40.500 32 43.500 32C49 32 49 40 40 47Z" fill="#E8425A"/>'}</svg>`;
 
   async function mo(xong) {
-    const h = Phong.mo("hopthu", "Hộp thư", xong), { moi, mo: cu } = await danhSach();
+    const h = Phong.mo("hopthu", "Hộp thư", xong), { moi, mo: cu } = await danhSach(), day = e("div", "day");
+    day.append(nut("Về lịch", Phong.dong));
     const luoi = e("div", "luoi");
     for (const x of moi) {
       const b = e("button", "la"); b.type = "button";
@@ -19,10 +20,10 @@ const HopThu = (() => {
     if (Uoc.co) o(Uoc.hu(!Uoc.daMo, !Uoc.daMo), Uoc.daMo ? "Điều ước của bạn" : "Điều ước, mèo giữ", () => Uoc.xem(quay));
     for (const x of Kho.da("phieu")) o(Phieu.VE, x.chu, () => Phieu.mo(x, quay, true));
     const mach = await Giau.mach();
-    h.replaceChildren(e("h2", "", "Hộp thư"), e("p", "nho", moi.length ? "Chọn lá đúng lúc này. Mỗi lá chỉ mở được một lần." : "Bạn đã đọc hết thư trong hộp."), luoi, ...(them.children.length ? [e("h2", "muc", "Đồ của bạn"), them] : []), ...(mach ? [e("p", "nho", mach)] : []), nut("Về lịch", Phong.dong));
+    h.replaceChildren(e("h2", "", "Hộp thư"), e("p", "nho", moi.length ? "Chọn lá đúng lúc này.\nMỗi lá chỉ mở được một lần." : "Bạn đã đọc hết thư trong hộp."), luoi, ...(them.children.length ? [e("h2", "muc", "Đồ của bạn"), them] : []), ...(mach ? [e("p", "nho", mach)] : []), day);
   }
   function hoi(h, x, xong) {
-    const d = e("div", "bithu"); d.innerHTML = bi(MAU[x.stt % MAU.length]);
+    const d = e("div", "canh bithu"); d.innerHTML = Phong.om(`<g class="goi-qua"><svg x="72" y="206" width="156" height="113" viewBox="0 0 80 58">${bi(MAU[x.stt % MAU.length])}</svg></g>`, "th");
     h.replaceChildren(d, e("h2", "", `Mở khi ${x.mo}`), e("p", "", "Gấp lại rồi là không mở ra lần nữa được. Mở luôn chứ?"),
       nut("Mở thư", () => doThu(h, x, xong)), nut("Để dành", () => mo(xong), "nhe"));
   }
@@ -34,7 +35,7 @@ const HopThu = (() => {
   function doThu(h, x, xong) {
     const to = e("article", "lathu"); to.append(e("h2", "", `Mở khi ${x.mo}`));
     for (const doan of x.noi.split("\n")) to.append(e("p", "", doan));
-    h.replaceChildren(to, nut("Gấp thư lại", async () => { await gap(x); mo(xong); }));
+    h.replaceChildren(Phong.lo(to), nut("Gấp thư lại", async () => { await gap(x); mo(xong); }));
     h.scrollTo(0, 0);
   }
   return {

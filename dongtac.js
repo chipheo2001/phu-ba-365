@@ -1,0 +1,124 @@
+"use strict";
+// Động tác của mèo trên màn lịch: tự diễn khi để yên, và phản ứng khi chạm.
+// Mỗi động tác là một hàm theo tiến độ p (0 tới 1), trả về tư thế để meo.js vẽ:
+// dau [lệch x, lệch y, nghiêng], mat [x, y] hướng nhìn, duoi độ quẫy thêm.
+self.DongTac = (() => {
+  const $ = (id) => document.getElementById(id), lich = $("lich"), mem = (t) => t * t * (3 - 2 * t);
+  // nội suy qua các mốc [[p, giá trị], …], giá trị là số hoặc mảng số
+  function moc(p, ds) {
+    if (p <= ds[0][0]) return ds[0][1];
+    for (let i = 1; i < ds.length; i++) if (p <= ds[i][0]) {
+      const [a, u] = ds[i - 1], [b, v] = ds[i], t = mem((p - a) / (b - a));
+      return Array.isArray(u) ? u.map((x, j) => x + (v[j] - x) * t) : u + (v - u) * t;
+    }
+    return ds.at(-1)[1];
+  }
+  const trong = (p, a, b) => p >= a && p <= b;
+  const NGHI = { T: [89, 192], P: [211, 192] };
+  const mo = (id, v) => $(id)?.setAttribute("opacity", v);
+  const nham = (co) => lich.classList.toggle("nham", co);
+  function gio(ben, cho, thit) {
+    const g = $("gio" + ben), chan = $("chan" + ben);
+    if (!g) return;
+    g.innerHTML = cho ? VeMeo.gio(Meo.chon, ben, cho, thit) : "";
+    chan.style.opacity = cho ? 0 : "";
+  }
+  const ngap = (v) => { const g = $("miengNgap"); if (!g) return; g.setAttribute("opacity", v > .03 ? 1 : 0); g.setAttribute("transform", `translate(150 152) scale(${(.45 + .55 * v).toFixed(3)} ${Math.max(v, .01).toFixed(3)}) translate(-150 -152)`); };
+  const nhinToi = (x, y) => { const dx = x - 150, dy = y - 118, d = Math.hypot(dx, dy) || 1, m = Math.min(d / 90, 1); return [dx / d * m, dy / d * m]; };
+  const vat = (html, x, y, g = 0) => { const v = $("vatLa"); if (!v) return; if (v.dataset.la !== html.slice(0, 20)) { v.innerHTML = html; v.dataset.la = html.slice(0, 20); } v.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${g.toFixed(1)})`); };
+
+  const DS = {
+    ngap: { ms: 2800, buoc(p) { nham(trong(p, .14, .84)); ngap(moc(p, [[.12, 0], [.3, 1], [.62, 1], [.78, 0]])); return { dau: moc(p, [[0, [0, 0, 0]], [.34, [0, -7, -5]], [.62, [0, -8, -5]], [1, [0, 0, 0]]]), mat: [0, 0] }; } },
+    vuon: { ms: 2900, lop: "vuon", buoc(p) { nham(trong(p, .16, .72)); const r = moc(p, [[0, 0], [.3, 1], [.62, 1], [1, 0]]); $("chanT").style.transform = `translate(${-13 * r}px,${5 * r}px)`; $("chanP").style.transform = `translate(${13 * r}px,${5 * r}px)`; ngap(moc(p, [[.34, 0], [.46, .75], [.58, .75], [.68, 0]])); return { dau: moc(p, [[0, [0, 0, 0]], [.3, [0, 13, 0]], [.62, [0, 13, 0]], [.82, [0, -6, 0]], [1, [0, 0, 0]]]), mat: [0, .2], duoi: 1.1 * r }; } },
+    liem: { ms: 5000, buoc(p) {
+      const l = trong(p, .15, .5) ? Math.sin((p - .15) * 62) : 0;
+      nham(trong(p, .52, .9)); mo("luoiMeo", trong(p, .15, .5) && l > -.35 ? 1 : 0);
+      gio("T", moc(p, [[0, NGHI.T], [.13, [124, 178]], [.5, [124, 178]], [.58, [96, 112]], [.66, [82, 142]], [.74, [98, 108]], [.82, [82, 144]], [.93, [88, 180]], [1, NGHI.T]]).map((v, i) => v + (i ? l * 2.5 : 0)));
+      return { dau: moc(p, [[0, [0, 0, 0]], [.15, [-4, 4, -7]], [.5, [-4, 4, -7]], [.6, [-3, 0, -10]], [.7, [-6, 3, -4]], [.78, [-3, 0, -10]], [1, [0, 0, 0]]]).map((v, i) => v + (i === 1 ? l * 2 : 0)), mat: [-.35, .8] };
+    } },
+    nghieng: { ms: 2700, dau() { this.b = Math.random() < .5 ? -1 : 1; }, buoc(p) { const b = this.b; return { dau: moc(p, [[0, [0, 0, 0]], [.2, [4 * b, 2, 15 * b]], [.46, [4 * b, 2, 15 * b]], [.6, [-3 * b, 1, -11 * b]], [.8, [-3 * b, 1, -11 * b]], [1, [0, 0, 0]]]), mat: [0, .15] }; } },
+    buom: { ms: 7600, xong() { Meo.noi("Hụt rồi…"); }, buoc(p) {
+      const rung = [Math.sin(p * 70) * 5, Math.cos(p * 96) * 5];
+      const [x, y] = moc(p, [[0, [-40, 70]], [.2, [52, -8]], [.38, [150, -26]], [.54, [232, 16]], [.68, [238, 20]], [.74, [282, -30]], [.88, [350, -96]], [1, [430, -190]]]).map((v, i) => v + rung[i]);
+      vat(VeMeo.BUOM, x, y, moc(p, [[0, 24], [.5, 10], [.7, -14], [1, 30]]));
+      $("canhBuom")?.setAttribute("transform", `scale(${(.25 + .75 * Math.abs(Math.cos(p * 150))).toFixed(2)} 1)`);
+      lich.classList.toggle("rinh", trong(p, .5, .67));
+      gio("P", trong(p, .66, .86) ? moc(p, [[.66, NGHI.P], [.71, [254, 76]], [.76, [262, 92]], [.86, NGHI.P]]) : null, true);
+      return { dau: moc(p, [[0, [0, 0, 0]], [.5, [0, 0, 0]], [.6, [4, 9, 3]], [.67, [4, 9, 3]], [.71, [10, -9, 7]], [.86, [0, 0, 0]], [1, [0, 0, 0]]]), mat: p < .92 ? nhinToi(x, y) : [0, .2], duoi: trong(p, .45, .72) ? .9 : 0 };
+    } },
+    len: { ms: 6400, buoc(p) {
+      const [x, y] = moc(p, [[0, [-46, 161]], [.24, [40, 161]], [.4, [40, 161]], [.44, [24, 161]], [.53, [42, 161]], [.62, [42, 161]], [.76, [-34, 161]], [.8, [-44, 176]], [.92, [-60, 420]], [1, [-60, 420]]]);
+      vat(VeMeo.LEN, x, y, x * 3.4);
+      gio("T", trong(p, .34, .78) ? moc(p, [[.34, NGHI.T], [.4, [62, 146]], [.44, [46, 158]], [.52, [66, 140]], [.58, [74, 128]], [.63, [44, 156]], [.7, [40, 160]], [.78, NGHI.T]]) : null);
+      return { dau: moc(p, [[0, [0, 0, 0]], [.2, [-6, 2, -7]], [.66, [-8, 4, -9]], [.8, [-9, 0, -12]], [1, [0, 0, 0]]]), mat: p < .84 ? nhinToi(x, Math.min(y, 210)) : [-.2, .4], duoi: trong(p, .3, .7) ? .7 : 0 };
+    } },
+    daykinh: { ms: 2600, buoc(p) {
+      gio("P", moc(p, [[0, NGHI.P], [.28, [160, 146]], [.4, [156, 132]], [.62, [156, 132]], [.9, [206, 184]], [1, NGHI.P]]));
+      $("kinhMeo")?.setAttribute("transform", `translate(0 ${moc(p, [[0, 0], [.1, 5], [.28, 5], [.4, -3], [.7, 0]]).toFixed(1)})`);
+      vat('<path d="M0 -15L4 -4L15 0L4 4L0 15L-4 4L-15 0L-4 -4Z" fill="#fff"/>', 212, 98, p * 200); const s = moc(p, [[.42, 0], [.52, 1], [.68, 0]]); $("vatLa").firstChild.setAttribute("transform", `scale(${Math.max(s, .001).toFixed(3)})`);
+      return { dau: moc(p, [[0, [0, 0, 0]], [.4, [0, -5, -4]], [.65, [0, -5, -4]], [1, [0, 0, 0]]]), mat: [0, 0] };
+    } },
+    duimat: { ms: 3800, buoc(p) {
+      nham(trong(p, .08, .92));
+      const q = trong(p, .16, .5) ? (p - .16) * 74 : 0;
+      gio("T", p < .6 ? moc(p, [[0, NGHI.T], [.14, [104, 126]], [.5, [104, 126]], [.6, NGHI.T]]).map((v, i) => v + (q ? (i ? Math.sin(q) : Math.cos(q)) * 6 : 0)) : null);
+      ngap(moc(p, [[.6, 0], [.7, 1], [.82, 1], [.9, 0]]));
+      return { dau: moc(p, [[0, [0, 3, 3]], [.16, [-3, 2, -8]], [.5, [-3, 2, -8]], [.74, [0, -6, -3]], [1, [0, 0, 0]]]), mat: [0, .5] };
+    } },
+    // ---- phản ứng khi chạm ----
+    dui: { ms: 1500, buoc: (p) => ({ dau: [Math.sin(p * 19) * 7 * (1 - p), -3 * (1 - p), Math.sin(p * 19 + .6) * 9 * (1 - p)], mat: [0, 0] }) },
+    daptayT: { ms: 1500, buoc: (p) => dapTay(p, "T") }, daptayP: { ms: 1500, buoc: (p) => dapTay(p, "P") },
+    duoi: { ms: 1500, buoc: (p) => ({ dau: moc(p, [[0, [0, 0, 0]], [.16, [7, -5, 9]], [.7, [7, -3, 9]], [1, [0, 0, 0]]]), mat: [1, -.15], duoi: 3.2 * (1 - p) }) },
+    ngua: { ms: 3200, lop: "ngua", buoc(p) {
+      nham(false); lich.classList.toggle("vui", trong(p, .14, .9));
+      const r = moc(p, [[0, 0], [.2, 1], [.8, 1], [1, 0]]), l = Math.sin(p * 40) * 5 * r, d = (a, b) => a.map((v, i) => v + (b[i] - v) * r);
+      gio("T", d(NGHI.T, [62, 118 + l]), true); gio("P", d(NGHI.P, [240, 116 - l]), true);
+      return { dau: [-3 * r, 7 * r, -17 * r + l * .5], mat: [0, 0], duoi: .8 * r };
+    } },
+  };
+  function dapTay(p, ben) {
+    const b = ben === "T" ? -1 : 1, cao = [150 + b * 114, 96];
+    if (p > .3 && !dapTay.da) { dapTay.da = true; Meo.tim(); }
+    gio(ben, moc(p, [[0, NGHI[ben]], [.2, [cao[0], cao[1] + 14]], [.3, cao], [.36, [cao[0], cao[1] + 7]], [.42, cao], [.7, cao], [1, NGHI[ben]]]), true);
+    return { dau: moc(p, [[0, [0, 0, 0]], [.3, [b * 4, -4, b * 7]], [.7, [b * 4, -4, b * 7]], [1, [0, 0, 0]]]), mat: [b * .8, -.3] };
+  }
+
+  let nay = null, bat = 0, sau = null;
+  function dung() {
+    if (!nay) return;
+    const x = nay; nay = null;
+    lich.classList.remove("nham", "rinh", ...(x.lop ? [x.lop] : []));
+    if (x === DS.ngua) lich.classList.remove("vui");
+    for (const b of ["T", "P"]) { gio(b, null); const c = $("chan" + b); if (c) c.style.transform = ""; }
+    ngap(0); mo("luoiMeo", 0); $("kinhMeo")?.removeAttribute("transform");
+    const v = $("vatLa"); if (v) { v.innerHTML = ""; delete v.dataset.la; }
+  }
+  function dien(ten, tiep) {
+    dung();
+    if (Meo.tinh.matches || !DS[ten] || Meo.dang !== "nam") return;
+    dapTay.da = false; sau = tiep || null;
+    nay = DS[ten]; bat = performance.now(); nay.dau?.();
+    if (nay.lop) lich.classList.add(nay.lop);
+  }
+  function buoc(luc) {
+    if (!nay) return null;
+    const p = (luc - bat) / nay.ms;
+    if (p >= 1) { const x = nay, t = sau; dung(); x.xong?.(); if (t) dien(t); return null; }
+    return nay.buoc(Math.max(p, 0));
+  }
+
+  // ---------- tự diễn khi để yên ----------
+  let bo = [];
+  function boc() {
+    if (Meo.khuya) return Math.random() < .5 ? "ngap" : "duimat";
+    if (!bo.length) { bo = ["buom", "liem", "nghieng", "len", "ngap", "vuon", ...(Meo.chon.kinh === "khong" ? [] : ["daykinh"])]; for (let i = bo.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bo[i], bo[j]] = [bo[j], bo[i]]; } }
+    return bo.pop();
+  }
+  (function lap(cho) {
+    setTimeout(() => { if (!nay && Meo.roi) dien(boc()); lap(6000 + Math.random() * 6000); }, cho);
+  })(9000);
+  // buổi sáng mở app: vươn vai rồi ngáp
+  setTimeout(() => { const g = new Date().getHours(); if (!nay && Meo.roi && g >= 5 && g < 10) dien("vuon", "ngap"); }, 2200);
+
+  return { buoc, dien, dung, DS };
+})();

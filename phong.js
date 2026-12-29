@@ -31,7 +31,17 @@ const Phong = (() => {
       cho.append(g);
     }
   }
-  return { mo, dong, e, nut, phaoGiay, get dangMo() { return !!hop; } };
+  // Mèo ló đầu sau một tấm giấy, hai tay bám mép trên
+  function lo(tam) {
+    const c = Meo.chon, tren = c.mu === "khong" ? 4 : -36, d = e("div", "lo");
+    const lop = (hinh, ten) => { const x = e("div", ten); x.innerHTML = `<svg viewBox="20 ${tren} 260 ${214 - tren}" aria-hidden="true">${hinh}</svg>`; return x; };
+    d.style.setProperty("--ho", (172 - tren) / 260);
+    d.append(lop(VeMeo.dau(c, "l"), "lo-dau"), tam, lop(VeMeo.haiTay(c, "l"), "lo-tay"));
+    return d;
+  }
+  // Mèo đứng, tay ôm một món
+  const om = (mon, ma = "om") => `<svg viewBox="${VeMeo.KHUNG.dung}" aria-hidden="true">${VeMeo.dung(Meo.chon, ma)}${mon}</svg>`;
+  return { mo, dong, e, nut, phaoGiay, lo, om, get dangMo() { return !!hop; } };
 })();
 
 // Kho đồ gửi kèm tờ lịch. Nội dung nằm trong Cache "kem" do sw.js cất, dấu "đã xem" nằm trong localStorage.

@@ -7,7 +7,8 @@ const Phieu = (() => {
     trong.append(e("span", "", "Phiếu đổi quà"), e("strong", "", x.chu), e("span", "", "Phú Bà 365"));
     ve.append(trong);
     const tua = e("h2", "", daCao ? "Phiếu của bạn" : "Có phiếu cào nè"), phu = e("p", "", daCao ? "Chụp phiếu gửi cho người tặng để đổi." : "Lấy ngón tay cào lớp bạc đi.");
-    h.append(tua, ve, phu);
+    h.append(tua, Phong.lo(ve), phu);
+    if (daCao) h.classList.add("vui");
     const lo = () => {
       Kho.danh("phieu", x);
       tua.textContent = "Trúng rồi!"; phu.textContent = "Chụp phiếu gửi cho người tặng để đổi. Chưa đổi liền thì phiếu nằm trong hộp thư.";

@@ -29,36 +29,42 @@ const Khoe = (() => {
     g.fillStyle = "#4A2A17"; g.font = `700 36px ${TRON}`; g.fillText(`Phú Bà 365, ${d}/${m}/${y}`, W / 2, H - 46);
   }
   const the = (g, x, y, w, h, r, mau) => { g.fillStyle = mau; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
-  const dau = async (g, y) => g.drawImage(await anh(VeMeo.dau(Meo.chon, "k"), "20 -46 260 262", 430), W / 2 - 215, y);
+  // mèo ló đầu sau thẻ, tay bám mép: vẽ đầu trước thẻ, vẽ tay sau thẻ
+  const lo = async (g, mep, hinh) => g.drawImage(await anh(hinh(Meo.chon, "k"), "20 -46 260 262", 520), W / 2 - 260, mep - 436);
+  // chữ canh giữa: thu hẹp bề ngang tới khi các dòng dài gần bằng nhau
+  function deu(g, chu, rong, toiDa) { const n = soDong(chu, g.font, rong, toiDa); let r = rong; while (r > rong * .55 && soDong(chu, g.font, r - 16, toiDa) === n) r -= 16; return r; }
+  const soDong = (chu, font, rong, toiDa) => { const g = document.createElement("canvas").getContext("2d"); g.font = font; return viet(g, chu, 0, 0, rong, 1, toiDa); };
 
   const VE = {
     async qua(x) {
       const [cv, g] = await nen();
-      const a = await anh(`${VeMeo.dung(Meo.chon, "k")}<g transform="translate(78 206) scale(1.440)">${Qua.HINH[x.id]?.() ?? Qua.HINH.goi()}</g>`, VeMeo.KHUNG.dung, 640);
-      g.drawImage(a, W / 2 - 320, 40);
-      the(g, 70, 850, W - 140, 380, 44, "#fff");
-      g.fillStyle = "#D23B4B"; g.font = `800 68px ${TRON}`; g.fillText(x.ten, W / 2, 950, W - 220);
-      g.fillStyle = "#4A2A17"; g.font = `500 40px ${CHU}`; viet(g, x.cau, W / 2, 1024, W - 250, 58, 4);
+      const a = await anh(`${VeMeo.dung(Meo.chon, "k")}<g transform="translate(78 206) scale(1.440)">${Qua.HINH[x.id]?.() ?? Qua.HINH.goi()}</g>`, VeMeo.KHUNG.dung, 760), cao = 148 + soDong(x.cau, `500 40px ${CHU}`, W - 250, 4) * 58, y0 = H - 120 - cao, ch = y0 - 60, r = ch * a.width / a.height;
+      g.drawImage(a, (W - r) / 2, 36, r, ch);
+      the(g, 70, y0, W - 140, cao, 44, "#fff");
+      g.fillStyle = "#D23B4B"; g.font = `800 68px ${TRON}`; g.fillText(x.ten, W / 2, y0 + 92, W - 220);
+      g.fillStyle = "#4A2A17"; g.font = `500 40px ${CHU}`; viet(g, x.cau, W / 2, y0 + 162, deu(g, x.cau, W - 250, 4), 58, 4);
       chan(g); return cv;
     },
     async phieu(x) {
       const [cv, g] = await nen();
       g.font = `800 74px ${TRON}`; g.fillText("Tôi đổi phiếu này nha!", W / 2, 130, W - 100);
-      await dau(g, 190);
+      await lo(g, 590, VeMeo.dau);
       the(g, 70, 590, W - 140, 560, 50, "#FFCB45");
       g.strokeStyle = "#C27A12"; g.lineWidth = 7; g.setLineDash([22, 16]); g.beginPath(); g.roundRect(108, 628, W - 216, 484, 32); g.stroke(); g.setLineDash([]);
-      g.fillStyle = "#8A4B10"; g.font = `700 40px ${TRON}`; g.fillText("Phiếu đổi quà", W / 2, 710);
-      g.fillStyle = "#4A2A17"; g.font = `800 72px ${TRON}`; const cv2 = document.createElement("canvas"), g2 = cv2.getContext("2d"); g2.font = g.font; const soDong = (viet(g2, x.chu, 0, 0, W - 300, 88, 4)) / 88; viet(g, x.chu, W / 2, 930 - (soDong - 1) * 44, W - 300, 88, 4);
+      await lo(g, 590, VeMeo.haiTay);
+      g.fillStyle = "#8A4B10"; g.font = `700 40px ${TRON}`; g.fillText("Phiếu đổi quà", W / 2, 730);
+      g.fillStyle = "#4A2A17"; g.font = `800 72px ${TRON}`; viet(g, x.chu, W / 2, 940 - (soDong(x.chu, g.font, W - 300, 4) - 1) * 44, deu(g, x.chu, W - 300, 4), 88, 4);
       chan(g); return cv;
     },
     async que(l) {
       const [cv, g] = await nen();
-      await dau(g, 130);
+      await lo(g, 520, VeMeo.dau);
       the(g, 70, 520, W - 140, 660, 44, "#C92F3E");
       g.strokeStyle = "#FFCB45"; g.lineWidth = 7; g.beginPath(); g.roundRect(94, 544, W - 188, 612, 30); g.stroke();
-      g.fillStyle = "#FFD98A"; g.font = `700 42px ${TRON}`; g.fillText(`Quẻ số ${l.so}`, W / 2, 628);
-      g.fillStyle = "#FFCB45"; g.font = `800 84px ${TRON}`; g.fillText(l.bac, W / 2, 720, W - 260);
-      g.fillStyle = "#FFF3E0"; g.font = `500 44px ${CHU}`; let y = viet(g, l.cau, W / 2, 804, W - 280, 62, 3) + 2;
+      await lo(g, 520, VeMeo.haiTay);
+      g.fillStyle = "#FFD98A"; g.font = `700 42px ${TRON}`; g.fillText(`Quẻ số ${l.so}`, W / 2, 640);
+      g.fillStyle = "#FFCB45"; g.font = `800 84px ${TRON}`; g.fillText(l.bac, W / 2, 734, W - 260);
+      g.fillStyle = "#FFF3E0"; g.font = `500 44px ${CHU}`; let y = viet(g, l.cau, W / 2, 816, deu(g, l.cau, W - 280, 3), 62, 3) + 2;
       g.fillStyle = "#E4656F"; g.fillRect(150, y, W - 300, 4); y += 76;
       g.textAlign = "left";
       for (const [k, v] of [["Nên", l.nen], ["Kỵ", l.ky]]) { g.fillStyle = "#FFCB45"; g.font = `800 44px ${TRON}`; g.fillText(k, 150, y); g.fillStyle = "#FFF3E0"; g.font = `500 40px ${CHU}`; y = viet(g, v, 270, y, W - 430, 56, 2) + 22; }

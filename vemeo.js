@@ -63,7 +63,7 @@ const VeMeo = (() => {
     chuoi: { ten: "Chuỗi ngọc", ve: () => Array.from({ length: 9 }, (_, i) => { const t = (i + 1) / 10, x = 104 + 92 * t, y = 176 * (1 - t) ** 2 + 2 * 222 * t * (1 - t) + 176 * t * t; return tron(x.toFixed(1), y.toFixed(1), 6.2, "#FFFDF8", 'stroke="#DCC6B4" stroke-width="1.500"'); }).join("") },
     chuong: { ten: "Chuông vàng", ve: () => net("M108 176Q150 206 192 176", "#D8394C", 9) + tron(150, 199, 11, "#FFCB45") + net("M140 198H160", "#D68F17", 3) + tron(150, 204, 2.600, "#7A4A10") },
     xu: { ten: "Dây xu phú bà", ve: () => net("M112 176Q150 210 188 176", "#E9A821", 5, 'stroke-dasharray="1 7"') + tron(150, 203, 14, "#FFCB45", 'stroke="#E9A821" stroke-width="4"') + bau(150, 207, 4.500, 3.600, "#B06F10") + tron(144, 201.500, 2, "#B06F10") + tron(148, 198.500, 2, "#B06F10") + tron(152.500, 198.500, 2, "#B06F10") + tron(156, 201.500, 2, "#B06F10") },
-    khan: { ten: "Khăn quàng", ve: () => `<g transform="rotate(-8 172 196)"><rect x="160" y="190" width="24" height="52" rx="6" fill="#3E8FC4"/>${net("M163 206H181M163 220H181", "#FFF3E0", 5)}${net("M164 243V249M172 243V249M180 243V249", "#3E8FC4", 4)}</g>` + net("M106 180Q150 210 194 180", "#3E8FC4", 21) + net("M122 184L117 199M143 190L141 206M165 189L169 204", "#FFF3E0", 5) },
+    khan: { ten: "Khăn quàng", ve: (ngan) => `<g transform="rotate(-8 172 196)${ngan ? " translate(0 -30)" : ""}"><rect x="160" y="190" width="24" height="52" rx="6" fill="#3E8FC4"/>${net(ngan ? "M163 232H181" : "M163 206H181M163 220H181", "#FFF3E0", 5)}${net("M164 243V249M172 243V249M180 243V249", "#3E8FC4", 4)}</g>` + net("M106 180Q150 210 194 180", "#3E8FC4", 21) + net("M122 184L117 199M143 190L141 206M165 189L169 204", "#FFF3E0", 5) },
     no: { ten: "Nơ đỏ", ve: () => no(150, 196, .62, "#E8425A", "#B52638") },
     camve: { ten: "Khăn yếm", ve: () => hinh("M106 174Q150 200 194 174L152 226Q150 229 148 226Z", "#F0506E") + [[128, 194], [150, 200], [172, 194], [141, 210], [159, 210], [150, 217]].map(([x, y]) => tron(x, y, 3, "#fff")).join("") },
   };
@@ -126,8 +126,9 @@ const VeMeo = (() => {
         ${tinh ? "" : `<g class="mat-cuoi">${net("M95 125Q109 107 123 125M177 125Q191 107 205 125", nm, 5.500)}</g><g class="mat-ngu">${net("M95 121Q109 133 123 121M177 121Q191 133 205 121", nm, 5)}</g>
         <g class="mieng-ha">${hinh("M136 150Q150 156 164 150Q163 171 150 171Q137 171 136 150Z", "#B8413F")}${hinh("M142 164Q150 158 158 164Q155 171 150 171Q145 171 142 164Z", "#FF9C94")}</g>`}
         ${net("M135 148Q143 156 150 147Q157 156 165 148", mieng, 3.800)}
+        ${tinh ? "" : `<g id="${p}miengNgap" opacity="0"><ellipse cx="150" cy="163" rx="16" ry="18" fill="#B8413F"/><path d="M138 170Q150 160 162 170Q160 181 150 181Q140 181 138 170Z" fill="#FF9C94"/></g><path id="${p}luoiMeo" opacity="0" d="M143 152Q150 156 157 152V160Q157 168 150 168Q143 168 143 160Z" fill="#FF8D86"/>`}
         ${hinh("M143 137Q150 133.500 157 137Q156.500 144 150 146Q143.500 144 143 137Z", L.mat ? "#3B2218" : "#E8655A", `stroke="${L.mat ? "#3B2218" : "#E8655A"}" stroke-width="2" stroke-linejoin="round"`)}
-        ${KINH[c.kinh].ve ? KINH[c.kinh].ve() : ""}
+        ${KINH[c.kinh].ve ? `<g id="${p}kinhMeo">${KINH[c.kinh].ve()}</g>` : ""}
       </g></g>`;
   }
   // đuôi: từng đốt lắc trễ hơn đốt trước
@@ -144,17 +145,35 @@ const VeMeo = (() => {
   }
   const GOC = { nam: [304, 150], dung: [196, 304, 26] };
 
+  // hai tay gác lên mép (cuốn lịch, tờ giấy, phiếu)
+  function mauTay(c) {
+    const L = LONG[c.long], A = AO[c.ao];
+    return { tay: A.vai && !A.ngan && !A.phong ? A.tay : L.long === "#FFF9F0" || L.mat ? L.minh : L.long, ban: L.chan || L.bung, ngon: L.ngon || "#D9A77A" };
+  }
+  function gac(c, p, id, x) {
+    const m = mauTay(c);
+    return `<g class="chan" id="${p}${id}"><g transform="translate(${x} 0)"><path d="M66 178V190A23 21 0 0 0 112 190V178Q112 164 89 164Q66 164 66 178Z" fill="${m.tay}"/><path d="M66 188V191A23 21 0 0 0 112 191V188Q89 176 66 188Z" fill="${m.ban}"/><path d="M81 200V207M97 200V207" stroke="${m.ngon}" stroke-width="3" stroke-linecap="round"/></g></g>`;
+  }
+  // tay giơ lên (đập tay, liếm chân, khều len): vai cố định, bàn tay đặt ở [x, y], thịt = lòng bàn tay
+  const VAI = { T: [92, 174], P: [208, 174] };
+  function gio(c, ben, [x, y], thit) {
+    const m = mauTay(c), [a, b] = VAI[ben], g = Math.atan2(y - b, x - a) * 180 / Math.PI - 90;
+    const d = `M${a} ${b}L${x.toFixed(1)} ${y.toFixed(1)}`;
+    return `<path d="${d}" stroke="#5B3117" stroke-opacity=".3" stroke-width="47" stroke-linecap="round"/><path d="${d}" stroke="${m.tay}" stroke-width="42" stroke-linecap="round"/><g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${g.toFixed(1)})"><path d="M-21.500 -4A21.500 21.500 0 1 0 21.500 -4Q0 -14 -21.500 -4Z" fill="${m.ban}"/>${thit ? `<g fill="#FF9DAE"><ellipse cx="0" cy="1" rx="9" ry="7"/><circle cx="-10.500" cy="9.500" r="4"/><circle cx="0" cy="13.500" r="4"/><circle cx="10.500" cy="9.500" r="4"/></g>` : `<path d="M-7.500 9V17M7.500 9V17" stroke="${m.ngon}" stroke-width="3" stroke-linecap="round"/>`}</g>`;
+  }
+  const BUOM = `<g id="canhBuom"><path d="M0 -2C-6 -16 -22 -18 -22 -7C-22 0 -10 2 0 0C-12 2 -18 8 -14 13C-9 17 -2 9 0 2Z" fill="#7C6BE0"/><path d="M0 -2C6 -16 22 -18 22 -7C22 0 10 2 0 0C12 2 18 8 14 13C9 17 2 9 0 2Z" fill="#7C6BE0"/><g fill="#FFD45C"><circle cx="-14" cy="-8" r="3.500"/><circle cx="14" cy="-8" r="3.500"/></g></g><path d="M0 -8V9M0 -8Q-3 -14 -6 -14M0 -8Q3 -14 6 -14" fill="none" stroke="#3E2012" stroke-width="2.800" stroke-linecap="round"/>`;
+  const LEN = `<circle r="17" fill="#FF7FA3"/><path d="M-15 -6Q0 -14 14 -8M-17 2Q0 -8 17 1M-13 10Q0 0 15 9M-6 -15Q-12 0 -4 16M6 -16Q12 0 5 16" fill="none" stroke="#E4557F" stroke-width="2.600" stroke-linecap="round"/>`;
+  const haiTay = (c, p = "") => gac(c, p, "chanT", 0) + gac(c, p, "chanP", 122);
   function nam(c, p = "", tinh) {
-    const L = LONG[c.long], A = AO[c.ao], ch = L.chan || L.bung, ng = L.ngon || "#D9A77A";
+    const L = LONG[c.long], A = AO[c.ao];
     let da = hinh("M130 50H350V180H130Z", A.vai || L.minh);
     if (A.vai) da += A.vaiHoa();
     else if (L.minhSoc) da += net("M252 56Q250 82 262 100M284 62Q280 92 294 112M314 84Q308 112 322 134", L.minhSoc, 11);
     else if (L.dom) da += bau(268, 78, 34, 24, L.dom[0]) + bau(326, 146, 30, 26, L.dom[1]);
     else if (L.vet) da += bau(300, 178, 44, 26, L.vet);
     da += bau(150, 126, 108, 82, A.vai ? "#5B3117" : L.minhSoc || L.bongMinh || "#1E1A26", 'opacity=".28"');
-    const chan = (id, x) => `<g class="chan" id="${p}${id}"><g transform="translate(${x} 0)"><path d="M66 178V190A23 21 0 0 0 112 190V178Q112 164 89 164Q66 164 66 178Z" fill="${A.vai && !A.ngan && !A.phong ? A.tay : L.long === "#FFF9F0" || L.mat ? L.minh : L.long}"/><path d="M66 188V191A23 21 0 0 0 112 191V188Q89 176 66 188Z" fill="${ch}"/><path d="M81 200V207M97 200V207" stroke="${ng}" stroke-width="3" stroke-linecap="round"/></g></g>`;
     return duoi(c, p, GOC.nam) + `<g class="minh"><clipPath id="${p}minh"><path d="${MINH}"/></clipPath><g clip-path="url(#${p}minh)">${da}</g></g>` +
-      hinh("M72 178Q74 140 150 140Q226 140 228 178Z", A.vai || L.minh) + (CO[c.co].ve ? CO[c.co].ve() : "") + dau(c, p, tinh) + chan("chanT", 0) + chan("chanP", 122);
+      hinh("M72 178Q74 140 150 140Q226 140 228 178Z", A.vai || L.minh) + (CO[c.co].ve ? CO[c.co].ve(true) : "") + dau(c, p, tinh) + haiTay(c, p) + (p || tinh ? "" : '<g id="gioT"></g><g id="gioP"></g><g id="vatLa"></g>');
   }
   function dung(c, p = "", tinh, boDau) {
     const L = LONG[c.long], A = AO[c.ao], ch = L.chan || L.bung, ng = L.ngon || "#D9A77A";
@@ -164,5 +183,5 @@ const VeMeo = (() => {
     return bau(150, 349, 92, 10, "#4A2A17", 'opacity=".16"') + duoi(c, p, GOC.dung) + `<clipPath id="${p}than"><path d="${THAN}"/></clipPath><g class="nguoi">` + chan(104) + chan(154) + than + (A.ve ? A.ve(p) : "") + ((b) => b + lat(b))(net("M114 198L84 243", "#2A1408", A.tay && !A.ngan && !A.phong ? 43 : 38, `opacity=".14" clip-path="url(#${p}than)"`)) + tay("chanT") + tay("chanP") + (CO[c.co].ve ? CO[c.co].ve() : "") + "</g>" + (boDau ? "" : dau(c, p, tinh));
   }
   const KHUNG = { nam: "0 0 360 214", dung: "-20 -46 340 412" };
-  return { nam, dung, dau, duong, GOC, KHUNG, LOAI, MAC_DINH, NEN };
+  return { nam, dung, dau, haiTay, gio, BUOM, LEN, duong, GOC, KHUNG, LOAI, MAC_DINH, NEN };
 })();

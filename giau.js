@@ -16,7 +16,8 @@ const Giau = (() => {
     Kho.danh("bi", { id });
     const h = Phong.mo("giau", "Lời nhắn giấu", () => { dangMo = false; xong?.(); }), to = e("article", "giaynho");
     to.append(e("p", "", x.cau));
-    h.append(e("h2", "", "Bạn vừa tìm ra một lời nhắn giấu"), to, e("p", "nho", daTim() < TONG ? `Tìm được ${daTim()}/${TONG}. Còn nữa đó.` : "Đủ cả mười rồi. Bái phục."), nut("Cất đi", Phong.dong));
+    h.classList.add(id === "khuya" ? "ngu" : "vui");
+    h.append(e("h2", "", "Bạn vừa tìm ra một lời nhắn giấu"), Phong.lo(to), e("p", "nho", daTim() < TONG ? `Tìm được ${daTim()}/${TONG}. Còn nữa đó.` : "Đủ cả mười rồi. Bái phục."), nut("Cất đi", Phong.dong));
     return true;
   }
   // gợi ý trong hộp thư, chỉ nhắc món đã nằm trên máy
