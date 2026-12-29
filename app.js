@@ -286,7 +286,7 @@ async function batDau() {
     bia(ten, "Máy này chưa nhận được thông báo từ web. iPhone cần iOS 16.4 trở lên.");
     return duoi.replaceChildren();
   }
-  await navigator.serviceWorker.register("sw.js");
+  await navigator.serviceWorker.register("sw.js", { updateViaCache: "none" });
   const reg = await navigator.serviceWorker.ready;
   navigator.serviceWorker.onmessage = (e) => { if (e.data === "co-thu-moi" && !ban()) manLich(); };
   const dk = await reg.pushManager.getSubscription();

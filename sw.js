@@ -1,6 +1,6 @@
 // Nhận thông báo mỗi sáng, cất lời nhắn vào máy và cho mở khi mất mạng.
 importScripts("config.js");
-const VO = "vo-10"; // tăng số này mỗi khi đổi giao diện
+const VO = "vo-11"; // tăng số này mỗi khi đổi giao diện
 const THU = "thu";
 const MEO = "meo"; // tên mèo người dùng đặt, để thông báo gọi đúng tên
 const KEM = "kem"; // thư, quà, phiếu cào, quẻ, lời nhắn giấu đến kèm tờ lịch
@@ -9,13 +9,16 @@ const TEP = ["./", "style.css", "vemeo.js", "meo.js", "tudo.js", "phong.js", "qu
   "fonts/be-vietnam-pro-latin-500-normal.woff2", "fonts/be-vietnam-pro-vietnamese-500-normal.woff2"];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(VO).then((c) => c.addAll(TEP)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VO).then((c) => c.addAll(TEP.map((t) => new Request(t, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (e) => {
   e.waitUntil((async () => {
-    for (const ten of await caches.keys()) if (![VO, THU, MEO, KEM].includes(ten)) await caches.delete(ten);
+    const cu = (await caches.keys()).filter((ten) => ![VO, THU, MEO, KEM].includes(ten));
+    for (const ten of cu) await caches.delete(ten);
     await self.clients.claim();
+    // vừa thay bản cũ: trang đang mở tự nạp lại (không await, vì lần nạp đó phải đợi bước này xong)
+    if (cu.some((ten) => ten.startsWith("vo-"))) for (const cua of await self.clients.matchAll({ type: "window" })) cua.navigate(cua.url).catch(() => {});
   })());
 });
 
@@ -25,7 +28,8 @@ self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET" || url.origin !== location.origin) return; // máy gửi ở nơi khác: đi thẳng
   e.respondWith((async () => {
     try {
-      const moi = await fetch(e.request);
+      // GitHub Pages cho trình duyệt giữ tệp 10 phút; luôn hỏi lại để không lẫn bản cũ với bản mới
+      const moi = await fetch(e.request.url, { cache: "no-cache" });
       if (moi.ok) (await caches.open(VO)).put(e.request, moi.clone());
       return moi;
     } catch (loi) {
