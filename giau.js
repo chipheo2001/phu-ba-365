@@ -6,8 +6,10 @@ const Giau = (() => {
   const TONG = 10;
   let dangMo = false;
   const daTim = () => Kho.da("bi").length;
+  // Mọi món bất ngờ chỉ hiện khi đã bóc hết các tờ đang chờ
+  const daBocHet = () => !!Kho.ngay && !document.querySelector("#chong .tren");
   async function thu(id, xong) {
-    if (dangMo) return false;
+    if (dangMo || !daBocHet()) return false;
     const x = (await Kho.cho("bi")).find((y) => y.id === id);
     if (!x || dangMo) return false;
     dangMo = true;
@@ -51,5 +53,5 @@ const Giau = (() => {
     if (c.ao === "vest" && c.kinh !== "khong") thu("dosep", ve);
     else if (c.mu === "sinhnhat" && !(d.getMonth() === 1 && d.getDate() === 7) && Kho.ngay.slice(5) !== "02-07") thu("musn", ve);
   }
-  return { thu, mach, cham, canh, lucMo, sauThayDo };
+  return { thu, daBocHet, mach, cham, canh, lucMo, sauThayDo };
 })();

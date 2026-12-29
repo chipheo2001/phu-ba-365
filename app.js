@@ -166,7 +166,7 @@ async function manLich() {
   chong.replaceChildren(moi, tren);
   duoi.replaceChildren(the("p", "", con > 1 ? `Còn ${con} tờ chưa bóc, kéo xuống để bóc.` : "Kéo tờ lịch xuống để bóc."));
   Meo.goi(true);
-  choBoc(tren, async () => { nho.ghi("da-boc", ds[i].ngay); await manLich(); (chong.querySelector(".tren") || chong.lastChild).classList.add("hien"); });
+  choBoc(tren, async () => { nho.ghi("da-boc", ds[i].ngay); await manLich(); (chong.querySelector(".tren") || chong.lastChild).classList.add("hien"); henGiau(); });
 }
 
 // Giữ dải đỏ trên lịch 2 giây để mở lại màn đăng ký, phòng khi cần sửa
@@ -301,16 +301,23 @@ async function batDau() {
   if (!dk || nho.lay("da-gui") !== dk.endpoint) manBat(reg);
   else { await manLich(); chamMay(reg); }
   Giau.canh(manLich, ban);
-  henGiau();
+  henGiau(true);
 }
-// Vài lời nhắn giấu lòi ra lúc mở app; đợi mèo chào xong đã
-let henMo;
-async function henGiau() {
+// Vài lời nhắn giấu lòi ra lúc mở app. Còn tờ chưa bóc thì đợi bóc xong mới tính, nhớ lại là đã vắng mấy tờ.
+let henMo, voNhieu = 0, daTinh = false;
+async function henGiau(moApp) {
+  if (moApp) daTinh = false;
   const con = (await docThu()).filter((x) => x.ngay > (nho.lay("da-boc") || "")).length;
+  voNhieu = Math.max(voNhieu, con);
   clearTimeout(henMo);
-  henMo = setTimeout(() => { if (!ban()) Giau.lucMo(manLich, con); }, 2800); // sau màn sinh nhật, nếu có
+  henMo = setTimeout(() => {
+    if (ban() || daTinh || !Giau.daBocHet()) return;
+    daTinh = true;
+    Giau.lucMo(manLich, voNhieu);
+    voNhieu = 0;
+  }, 2800); // sau màn sinh nhật, nếu có
 }
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && !ban() && !lich.classList.contains("gon") && !chong.querySelector(".roi")) manLich().then(henGiau).then(async () => chamMay(await navigator.serviceWorker.ready));
+  if (!document.hidden && !ban() && !lich.classList.contains("gon") && !chong.querySelector(".roi")) manLich().then(() => henGiau(true)).then(async () => chamMay(await navigator.serviceWorker.ready));
 });
 batDau();
