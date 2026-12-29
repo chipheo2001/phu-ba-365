@@ -1,7 +1,7 @@
 "use strict";
 // Tám với mèo: câu trả lời do AI viết, đi qua máy gửi. App không lưu lại; Google xử lý câu chat theo điều khoản của họ.
 const Chat = (() => {
-  const { e, nut } = Phong;
+  const { e, nut } = Chung;
   const MO = ["Ngồi đi, mèo nghe nè.", "Hôm nay sao rồi?", "Có chuyện gì kể mèo nghe coi."];
   const LOI = { 429: "Hôm nay nói nhiều quá, mèo khan tiếng rồi. Mai tám tiếp nha.", 503: "Mèo đang bận liếm lông, lát quay lại nha.", 403: "Mèo chưa nhận ra máy này. Đóng app rồi mở lại giúp mèo." };
   let bat = false, lan = 0;
@@ -50,7 +50,7 @@ const Chat = (() => {
   }
   // bong bóng ba chấm cạnh đầu mèo, chỉ hiện khi máy gửi đã bật chat
   function bongBong(goi, xong, duoc) {
-    const lich = document.getElementById("lich"), cu = lich.querySelector(".bongchat");
+    const lich = Chung.$("lich"), cu = lich.querySelector(".bongchat");
     if (!bat || !duoc) { cu?.remove(); return; }
     if (cu) return;
     const b = nut("", () => mo(goi, xong), "bongchat");

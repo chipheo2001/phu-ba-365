@@ -1,7 +1,7 @@
 "use strict";
 // Hộp thư "Mở khi…": thư đến kèm tờ lịch, mỗi lá mở một lần.
 const HopThu = (() => {
-  const { e, nut } = Phong, MAU = ["#FFB9A6", "#FFD98A", "#A9DCC9", "#C9B6F5", "#A9D5F0", "#FFC1D2", "#F7C58B", "#B9D99A"];
+  const { e, nut } = Chung, MAU = ["#FFB9A6", "#FFD98A", "#A9DCC9", "#C9B6F5", "#A9D5F0", "#FFC1D2", "#F7C58B", "#B9D99A"];
   const danhSach = async () => ({ moi: (await Kho.cho("thuMo")).sort((a, b) => a.stt - b.stt), mo: Kho.da("thuMo") });
   const bi = (mau, mo) => `<svg viewBox="0 0 80 58" aria-hidden="true"><rect x="2" y="${mo ? 14 : 4}" width="76" height="${mo ? 42 : 52}" rx="8" fill="${mau}"/>${mo ? '<path d="M2 20L40 2L78 20Z" fill="#000" opacity=".1"/>' : '<path d="M5 8L40 34L75 8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 47C31 40 31 32 36.500 32Q39.500 32 40 35Q40.500 32 43.500 32C49 32 49 40 40 47Z" fill="#E8425A"/>'}</svg>`;
 

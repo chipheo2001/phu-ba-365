@@ -1,14 +1,12 @@
 "use strict";
 // Phòng thay đồ: chọn món nào mèo mặc ngay món đó, phối ngẫu nhiên, chụp ảnh khoe bạn.
 const TuDo = (() => {
-  const $ = (id) => document.getElementById(id), hop = $("tudo"), lich = $("lich");
+  const { $, e, nut } = Chung, hop = $("tudo"), lich = $("lich");
   const KHEN = ["Xinh chưa?", "Hợp ghê!", "Sang quá!", "Mê luôn~", "Chuẩn phú bà!"];
   // khung nhìn của ô chọn: phóng vào đúng chỗ món đồ
   const KHUNG = { long: "36 4 228 190", ao: "28 158 252 200", mu: "36 -44 228 190", kinh: "44 62 212 118", co: "76 130 148 122", khuyen: "176 20 92 82", mat: "72 92 156 62" };
   let loai = "long", xong, mo = false, dem = 0;
 
-  const e = (the, lop, chu) => { const x = document.createElement(the); if (lop) x.className = lop; if (chu) x.textContent = chu; return x; };
-  const nut = (chu, viec, lop) => { const b = e("button", lop, chu); b.type = "button"; b.onclick = viec; return b; };
   const khen = () => KHEN[dem++ % KHEN.length];
   const danhMuc = () => VeMeo.LOAI.find((l) => l[0] === loai);
 
@@ -51,31 +49,12 @@ const TuDo = (() => {
 
   // ---------- ảnh khoe mèo ----------
   async function chup(b) {
-    const cu = b.textContent;
     if (b.dang) return;
+    const cu = b.textContent;
     b.dang = true;
-    try {
-      const W = 1080, H = 1350, cv = e("canvas"), g = cv.getContext("2d"), mau = VeMeo.NEN[Meo.chon.nen].mau;
-      cv.width = W; cv.height = H;
-      g.fillStyle = mau[0]; g.fillRect(0, 0, W, H);
-      g.fillStyle = mau[1];
-      g.beginPath(); g.moveTo(330, 0); g.lineTo(610, 0); g.lineTo(370, H * .74); g.lineTo(90, H * .74); g.fill();
-      g.beginPath(); g.moveTo(660, 0); g.lineTo(940, 0); g.lineTo(700, H * .74); g.lineTo(420, H * .74); g.fill();
-      const anh = new Image(), [, , w, h] = VeMeo.KHUNG.dung.split(" ");
-      anh.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VeMeo.KHUNG.dung}" width="${w * 2.7}" height="${h * 2.7}">${VeMeo.dung(Meo.chon, "a", true)}</svg>`);
-      await anh.decode();
-      const cao = 1030, rong = cao * w / h;
-      g.drawImage(anh, (W - rong) / 2, 60, rong, cao);
-      await document.fonts.load('800 92px "Baloo 2"', "Phú Bà ệ");
-      g.textAlign = "center"; g.fillStyle = "#4A2A17";
-      g.font = '800 92px "Baloo 2",sans-serif'; g.fillText(Meo.ten || "Mèo của tôi", W / 2, 1210, W - 120);
-      g.font = '700 40px "Baloo 2",sans-serif'; g.fillText("Phú Bà 365", W / 2, 1282);
-      const tep = new File([await new Promise((r) => cv.toBlob(r, "image/png"))], "meo-phu-ba.png", { type: "image/png" });
-      if (navigator.canShare?.({ files: [tep] })) await navigator.share({ files: [tep] });
-      else { const a = e("a"); a.href = URL.createObjectURL(tep); a.download = tep.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
-    } catch (loi) {
-      if (loi.name !== "AbortError") { b.textContent = "Chưa chụp được, thử lại"; setTimeout(() => (b.textContent = cu), 2500); }
-    } finally { b.dang = false; }
+    try { await Chung.gui(await Chung.tep(await Khoe.VE.meo(), "meo-phu-ba.png", "image/png")); }
+    catch (loi) { if (loi.name !== "AbortError") { b.textContent = "Chưa chụp được, thử lại"; setTimeout(() => (b.textContent = cu), 2500); } }
+    finally { b.dang = false; }
   }
 
   function dong() {

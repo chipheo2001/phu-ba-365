@@ -4,7 +4,7 @@ const VO = "vo-16"; // tăng số này mỗi khi đổi giao diện
 const THU = "thu";
 const MEO = "meo"; // tên mèo người dùng đặt, để thông báo gọi đúng tên
 const KEM = "kem"; // thư, quà, phiếu cào, quẻ, lời nhắn giấu đến kèm tờ lịch
-const TEP = ["./", "style.css", "vemeo.js", "meo.js", "dongtac.js", "tudo.js", "phong.js", "khoe.js", "qua.js", "phieu.js", "que.js", "giau.js", "uoc.js", "phukien.js", "dai4.js", "chat.js", "tiem.js", "hopthu.js", "sinhnhat.js", "app.js", "config.js", "manifest.webmanifest", "icons/icon-192.png",
+const TEP = ["./", "style.css", "chung.js", "vemeo.js", "meo.js", "dongtac.js", "tudo.js", "phong.js", "khoe.js", "qua.js", "phieu.js", "que.js", "giau.js", "uoc.js", "phukien.js", "dai4.js", "chat.js", "tiem.js", "hopthu.js", "sinhnhat.js", "app.js", "config.js", "manifest.webmanifest", "icons/icon-192.png",
   "fonts/baloo-2-latin-wght-normal.woff2", "fonts/baloo-2-vietnamese-wght-normal.woff2",
   "fonts/be-vietnam-pro-latin-500-normal.woff2", "fonts/be-vietnam-pro-vietnamese-500-normal.woff2"];
 

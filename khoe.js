@@ -1,13 +1,8 @@
 "use strict";
 // Vẽ món vừa nhận thành một tấm hình rồi mở bảng chia sẻ, để gửi cho người tặng.
 const Khoe = (() => {
-  const { nut } = Phong, W = 1080, H = 1350, TRON = '"Baloo 2",sans-serif', CHU = '"Be Vietnam Pro",sans-serif';
-  async function anh(noiDung, khung, rong) {
-    const [, , w, h] = khung.split(" ").map(Number), a = new Image();
-    a.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${khung}" width="${rong}" height="${rong * h / w}"><style>.mat-mo,.mat-ngu{opacity:0}</style>${noiDung}</svg>`);
-    await a.decode();
-    return a;
-  }
+  const { e, nut, anhSvg, tep, gui } = Chung, W = 1080, H = 1350, TRON = '"Baloo 2",sans-serif', CHU = '"Be Vietnam Pro",sans-serif';
+  const anh = (hinh, khung, rong) => anhSvg(khung, hinh, rong, ".mat-mo,.mat-ngu{opacity:0}"); // mèo cười
   // viết chữ xuống dòng, trả về vị trí dòng kế tiếp
   function viet(g, chu, x, y, rong, cao, toiDa = 6) {
     const dong = [""];
@@ -16,7 +11,7 @@ const Khoe = (() => {
     return y + Math.min(dong.length, toiDa) * cao;
   }
   async function nen() {
-    const cv = document.createElement("canvas"), g = cv.getContext("2d"), mau = VeMeo.NEN[Meo.chon.nen].mau;
+    const cv = e("canvas"), g = cv.getContext("2d"), mau = VeMeo.NEN[Meo.chon.nen].mau;
     cv.width = W; cv.height = H;
     g.fillStyle = mau[0]; g.fillRect(0, 0, W, H); g.fillStyle = mau[1];
     for (const x of [330, 660]) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 280, 0); g.lineTo(x + 40, H * .74); g.lineTo(x - 240, H * .74); g.fill(); }
@@ -33,9 +28,17 @@ const Khoe = (() => {
   const lo = async (g, mep, hinh) => g.drawImage(await anh(hinh(Meo.chon, "k"), "20 -46 260 262", 520), W / 2 - 260, mep - 436);
   // chữ canh giữa: thu hẹp bề ngang tới khi các dòng dài gần bằng nhau
   function deu(g, chu, rong, toiDa) { const n = soDong(chu, g.font, rong, toiDa); let r = rong; while (r > rong * .55 && soDong(chu, g.font, r - 16, toiDa) === n) r -= 16; return r; }
-  const soDong = (chu, font, rong, toiDa) => { const g = document.createElement("canvas").getContext("2d"); g.font = font; return viet(g, chu, 0, 0, rong, 1, toiDa); };
+  const soDong = (chu, font, rong, toiDa) => { const g = e("canvas").getContext("2d"); g.font = font; return viet(g, chu, 0, 0, rong, 1, toiDa); };
 
   const VE = {
+    // mèo đứng tạo dáng, chụp từ phòng thay đồ
+    async meo() {
+      const [cv, g] = await nen(), [, , w, h] = VeMeo.KHUNG.dung.split(" "), r = 1030 * w / h;
+      g.drawImage(await anhSvg(VeMeo.KHUNG.dung, VeMeo.dung(Meo.chon, "a", true), w * 2.7), (W - r) / 2, 60, r, 1030);
+      g.fillStyle = "#4A2A17"; g.font = `800 92px ${TRON}`; g.fillText(Meo.ten || "Mèo của tôi", W / 2, 1210, W - 120);
+      g.font = `700 40px ${TRON}`; g.fillText("Phú Bà 365", W / 2, 1282);
+      return cv;
+    },
     async qua(x) {
       const [cv, g] = await nen();
       const a = await anh(`${VeMeo.dung(Meo.chon, "k")}<g transform="translate(78 206) scale(1.440)">${Qua.HINH[x.id]?.() ?? Qua.HINH.goi()}</g>`, VeMeo.KHUNG.dung, 760), cao = 148 + soDong(x.cau, `500 40px ${CHU}`, W - 250, 4) * 58, y0 = H - 120 - cao, ch = y0 - 60, r = ch * a.width / a.height;
@@ -73,16 +76,13 @@ const Khoe = (() => {
   };
   // Vẽ sẵn ngay khi nút hiện ra: iPhone chỉ cho mở bảng chia sẻ liền sau cú chạm
   function nutGui(chu, loai, mon, lop) {
-    let tep = null;
-    const ve = () => VE[loai](mon).then((cv) => new Promise((r) => cv.toBlob(r, "image/jpeg", .92))).then((b) => (tep = new File([b], "phu-ba-365.jpg", { type: "image/jpeg" })));
-    let cho = ve().catch(() => null);
+    let hinh = null;
+    const ve = () => VE[loai](mon).then((cv) => tep(cv, "phu-ba-365.jpg")).then((t) => (hinh = t)).catch(() => null);
+    let cho = ve();
     const b = nut(chu, async () => {
-      if (!tep) { b.disabled = true; await cho; if (!tep) cho = ve().catch(() => null); await cho; b.disabled = false; }
-      try {
-        if (!tep) throw new Error("ve");
-        if (navigator.canShare?.({ files: [tep] })) await navigator.share({ files: [tep] });
-        else { const a = document.createElement("a"); a.href = URL.createObjectURL(tep); a.download = tep.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
-      } catch (loi) { if (loi.name !== "AbortError") { b.textContent = "Chưa gửi được, chạm lại nha"; setTimeout(() => (b.textContent = chu), 2500); } }
+      if (!hinh) { b.disabled = true; await cho; if (!hinh) await (cho = ve()); b.disabled = false; }
+      try { if (!hinh) throw new Error("ve"); await gui(hinh); }
+      catch (loi) { if (loi.name !== "AbortError") { b.textContent = "Chưa gửi được, chạm lại nha"; setTimeout(() => (b.textContent = chu), 2500); } }
     }, lop);
     return b;
   }

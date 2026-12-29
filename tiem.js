@@ -4,19 +4,14 @@ const Tiem = (() => {
   const MOC = [1, 50, 100, 150, 200, 250, 300, 350];
   const TEN = ["Gánh hàng rong", "Sạp vỉa hè", "Xe đẩy", "Tiệm nhỏ", "Tiệm hai gian", "Cửa hàng mặt phố", "Văn phòng", "Công ty Phú Bà"];
   const CAU = ["Mời vào, mời vào!", "Hôm nay đắt hàng ghê", "Khách quen, bớt 10%", "Thu tiền mỏi cả chân", "Sắp mở chi nhánh rồi"];
-  const { e, nut } = Phong;
+  const { e, nut } = Chung;
   let so = 0, xu = 0, dem = 0;
-  const lay = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
-  const ghi = (k, v) => { try { localStorage.setItem(k, v); } catch { /* kệ */ } };
+  const { lay, ghi } = Chung.nho;
   const cap = (n = so) => Math.max(0, MOC.filter((m) => n >= m).length - 1);
 
   // ---------- bút vẽ ----------
   const D = 320; // mặt đất
-  const o = (x, y, w, h, m, r = 0, them = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${m}" ${them}/>`;
-  const t = (x, y, r, m, them = "") => `<circle cx="${x}" cy="${y}" r="${r}" fill="${m}" ${them}/>`;
-  const p = (d, m, them = "") => `<path d="${d}" fill="${m}" ${them}/>`;
-  const k = (d, m, w, them = "") => `<path d="${d}" fill="none" stroke="${m}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${them}/>`;
-  const chu = (x, y, c, co, m, them = "") => `<text x="${x}" y="${y}" font-size="${co}" fill="${m}" text-anchor="middle" font-family="'Baloo 2',sans-serif" font-weight="800" ${them}>${c}</text>`;
+  const { o, t, p, k, chu } = But;
   const bat = (x, y, w, h, n, a, b) => Array.from({ length: n }, (_, i) => { const s = w / n, x0 = x + i * s; return p(`M${x0} ${y}h${s}v${h}a${s / 2} ${s / 2.4} 0 0 1 ${-s} 0z`, i % 2 ? b : a); }).join("");
   const ca = (x, y, m = "#7FB4D6") => p(`M${x - 13} ${y}q11 -11 22 0l8 -6v12l-8 -6q-11 11 -22 0z`, m) + t(x - 7, y - 1, 1.6, "#3E2012");
   const banh = (x, y) => p(`M${x - 11} ${y + 6}q0 -15 11 -15t11 15z`, "#E9A557") + k(`M${x - 5} ${y - 2}l3 -3M${x + 2} ${y - 2}l3 -3`, "#FFF3E0", 2);

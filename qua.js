@@ -1,7 +1,7 @@
 "use strict";
 // Mèo đi chơi, tha quà quê về. Quà bày trên kệ trong tiệm.
 const Qua = (() => {
-  const { e, nut } = Phong, { o, t, e: b, p, k, chu } = But;
+  const { e, nut } = Chung, { o, t, e: b, p, k, chu } = But;
   const da = (x, y, r = 0) => o(x, y, 13, 12, "#fff", 3, `opacity=".75" transform="rotate(${r} ${x + 6} ${y + 6})"`); // viên đá
   const HINH = {
     goi: () => p("M16 52Q50 34 84 52Q92 88 50 90Q8 88 16 52Z", "#E8505C") + [[34, 62], [50, 72], [66, 62], [40, 80], [62, 80]].map(([x, y]) => t(x, y, 3.5, "#FFF3E0")).join("") + p("M50 48Q26 20 18 34Q18 46 50 48Q74 20 82 34Q82 46 50 48Z", "#C93A49") + b(50, 48, 8, 6, "#E8505C"),

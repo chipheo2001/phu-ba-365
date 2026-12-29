@@ -1,21 +1,21 @@
 "use strict";
 // Mèo vàng: thở, chớp mắt, vẫy tai, đuôi đung đưa, mắt nhìn theo tay, chạm vào thì gừ gừ.
 const Meo = (() => {
-  const $ = (id) => document.getElementById(id);
+  const { $, nho } = Chung;
   const lich = $("lich"), noi = $("noi"), bay = $("bay");
   const tinh = matchMedia("(prefers-reduced-motion: reduce)");
   const ngau = (a, b) => a + Math.random() * (b - a);
   // ---------- bộ đồ đang mặc, lưu trên máy ----------
   let chon = { ...VeMeo.MAC_DINH }, ten = "", dang = "nam", tamThoi = null;
-  try {
-    const cu = JSON.parse(localStorage.getItem("meo") || "{}");
-    for (const [k, , D] of VeMeo.LOAI) if (D[cu.chon?.[k]]) chon[k] = cu.chon[k];
-    ten = String(cu.ten || "").slice(0, 16);
-  } catch { /* chế độ riêng tư hoặc dữ liệu hỏng: dùng mèo mặc định */ }
-  const luu = () => { try { localStorage.setItem("meo", JSON.stringify({ chon, ten })); } catch { /* kệ */ } };
+  const cu = nho.doc("meo", {});
+  for (const [k, , D] of VeMeo.LOAI) if (D[cu.chon?.[k]]) chon[k] = cu.chon[k];
+  ten = String(cu.ten || "").slice(0, 16);
+  const luu = () => nho.ghi("meo", JSON.stringify({ chon, ten }));
+  const phan = {}; // các phần động đậy mỗi khung hình, tìm sẵn một lần mỗi khi vẽ lại mèo
   function ve() {
     $("meo").setAttribute("viewBox", VeMeo.KHUNG[dang]);
     $("meo").innerHTML = VeMeo[dang]({ ...chon, ...tamThoi });
+    for (const id of ["dauMeo", "matMeo", "conNguoi", "d1", "d2", "d3"]) phan[id] = $(id);
   }
   ve();
 
@@ -103,7 +103,7 @@ const Meo = (() => {
   // ---------- mắt nhìn theo ngón tay ----------
   let mx = 0, my = 0, x = 0, y = 0, lucNhin = 0;
   function nhin(e) {
-    const r = $("dauMeo").getBoundingClientRect();
+    const r = phan.dauMeo.getBoundingClientRect();
     const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height * .6), xa = Math.hypot(dx, dy) || 1;
     const manh = Math.min(xa / 120, 1);
     mx = dx / xa * manh; my = dy / xa * manh;
@@ -121,26 +121,25 @@ const Meo = (() => {
 
   // ---------- đuôi ----------
   function veDuoi(t, bien) {
-    VeMeo.duong(t, bien, VeMeo.GOC[dang]).forEach((d, i) => $(`d${i + 1}`).setAttribute("d", d));
+    VeMeo.duong(t, bien, VeMeo.GOC[dang]).forEach((d, i) => phan[`d${i + 1}`].setAttribute("d", d));
   }
   let pha = 0, truoc = 0, bien = 1;
-  // Động tác đang diễn: DongTac trả về tư thế từng khung (đầu lệch, mắt nhìn, tay giơ), ở đây chỉ vẽ ra
-  let tuThe = null;
   function khung(luc) {
+    requestAnimationFrame(khung);
     const dt = Math.min((luc - truoc) / 1000, .05); truoc = luc;
+    if (document.body.classList.contains("cophong")) return; // màn phụ đang che, khỏi vẽ
+    const tuThe = self.DongTac?.buoc(luc); // động tác đang diễn: đầu lệch, mắt nhìn, đuôi quẫy
     const say = ngu(), hung = lich.classList.contains("vui") || dangGoi;
     pha += dt * (say ? .7 : hung ? 5.2 : 2.1);
     bien += ((say ? .35 : hung ? 1.25 : 1) + (tuThe?.duoi || 0) - bien) * dt * (tuThe?.duoi ? 9 : 3);
     veDuoi(pha, bien);
-    tuThe = self.DongTac?.buoc(luc) || null;
     const [tx, ty] = tuThe?.mat || (say ? [0, .5] : [mx, my]), k = 1 - Math.exp(-dt * 9);
     x += (tx - x) * k; y += (ty - y) * k;
     const nhun = say ? Math.sin(luc / 800) * 1.6 + 2 : lich.classList.contains("vui") ? -Math.abs(Math.sin(luc / 170)) * 4 : 0;
     const [hx, hy, hr] = tuThe?.dau || [0, 0, 0];
-    $("dauMeo").setAttribute("transform", `translate(${(x * 2 + hx).toFixed(2)} ${(y * 1.5 + nhun + hy).toFixed(2)}) rotate(${(x * 3.5 + (say ? 4 : 0) + hr).toFixed(2)} 150 170)`);
-    $("matMeo").setAttribute("transform", `translate(${(x * 6).toFixed(2)} ${(y * 4).toFixed(2)})`);
-    $("conNguoi").setAttribute("transform", `translate(${(x * 3).toFixed(2)} ${(y * 2.5).toFixed(2)})`);
-    requestAnimationFrame(khung);
+    phan.dauMeo.setAttribute("transform", `translate(${(x * 2 + hx).toFixed(2)} ${(y * 1.5 + nhun + hy).toFixed(2)}) rotate(${(x * 3.5 + (say ? 4 : 0) + hr).toFixed(2)} 150 170)`);
+    phan.matMeo.setAttribute("transform", `translate(${(x * 6).toFixed(2)} ${(y * 4).toFixed(2)})`);
+    phan.conNguoi.setAttribute("transform", `translate(${(x * 3).toFixed(2)} ${(y * 2.5).toFixed(2)})`);
   }
   veDuoi(0, 1); xemGio();
   if (!tinh.matches) requestAnimationFrame(khung);
@@ -154,7 +153,6 @@ const Meo = (() => {
     thuong() { chamCuoi = performance.now(); lan ||= 1; vui(2400); xu(); xemGio(); },
     get chon() { return chon; },
     tam(o) { if (JSON.stringify(o) !== JSON.stringify(tamThoi)) { tamThoi = o; ve(); } }, // món mặc tạm ngày lễ, không lưu
-    nhac(chu) { noiCau(chu); },
     get ten() { return ten; },
     datTen(t) {
       ten = t.trim().slice(0, 16); luu();

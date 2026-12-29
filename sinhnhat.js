@@ -1,7 +1,7 @@
 "use strict";
 // Sinh nhật: đèn tối, mèo bưng bánh, chạm để thổi từng ngọn nến rồi pháo giấy rơi.
 const SinhNhat = (() => {
-  const { e, nut } = Phong;
+  const { e, nut } = Chung;
   const nen = (x, i) => `<g class="nen" data-i="${i}"><rect x="${x - 5}" y="214" width="10" height="36" rx="4" fill="${["#59B8A6", "#FFCB45", "#A98BEB"][i]}"/><path d="M${x - 5} 226l10 -6M${x - 5} 240l10 -6" stroke="#fff" stroke-width="3"/><path d="M${x} 214v-6" stroke="#4A2A17" stroke-width="2.500"/><g class="lua"><circle cx="${x}" cy="195" r="26" fill="#FFD45C" opacity=".22"/><path d="M${x} 178C${x + 11} 192 ${x + 9} 208 ${x} 209C${x - 9} 208 ${x - 11} 192 ${x} 178Z" fill="#FFB02E"/><path d="M${x} 191C${x + 5} 198 ${x + 4} 207 ${x} 207C${x - 4} 207 ${x - 5} 198 ${x} 191Z" fill="#FFF3C4"/></g><path class="khoi" d="M${x} 204q-7 -9 0 -17t0 -17" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>`;
   const dau = (x, y) => `<path d="M${x} ${y + 11}C${x - 13} ${y + 1} ${x - 9} ${y - 9} ${x} ${y - 6}C${x + 9} ${y - 9} ${x + 13} ${y + 1} ${x} ${y + 11}Z" fill="#E8425A"/><path d="M${x - 6} ${y - 7}l6 4l6 -4" stroke="#59A86B" stroke-width="3" fill="none" stroke-linecap="round"/>`;
   const BANH = `<ellipse cx="150" cy="356" rx="116" ry="13" fill="#000" opacity=".12"/><rect x="42" y="346" width="216" height="12" rx="6" fill="#FFF"/>

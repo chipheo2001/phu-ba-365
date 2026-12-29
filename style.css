@@ -68,11 +68,10 @@ main{min-height:100dvh;display:flex;flex-direction:column;align-items:center;jus
 @keyframes tim{0%{opacity:0;transform:scale(.3)}25%{opacity:1;transform:translate(calc(var(--x)*.5),calc(var(--y)*.4)) scale(1.1) rotate(-8deg)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(.85) rotate(10deg)}}
 
 /* ---------- cuốn lịch ---------- */
-.gay{position:relative;z-index:4;height:calc(36*var(--c));min-height:22px;background:var(--do);border-radius:18px 18px 0 0;display:flex;justify-content:space-between;align-items:center;padding:0 calc(20*var(--c))}
-.gay{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.gay{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;position:relative;z-index:4;height:calc(36*var(--c));min-height:22px;background:var(--do);border-radius:18px 18px 0 0;display:flex;justify-content:space-between;align-items:center;padding:0 calc(20*var(--c))}
 .gay i{width:12px;height:12px;border-radius:50%;background:#9E2433}
 .chong{position:relative;display:grid;min-height:calc(368*var(--d));border-radius:0 0 22px 22px;background:var(--giay);box-shadow:0 8px 0 -2px #F3E3D3,0 15px 0 -5px #E4CDB8,0 24px 22px -8px var(--bong)}
-.to{grid-area:1/1;background:var(--giay);border-radius:0 0 22px 22px;padding:calc(24*var(--d)) calc(20*var(--d)) calc(16*var(--d));display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.to{position:relative;grid-area:1/1;background:var(--giay);border-radius:0 0 22px 22px;padding:calc(24*var(--d)) calc(20*var(--d)) calc(16*var(--d));display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
 .to.tren{z-index:3;touch-action:none;cursor:grab;transform-origin:50% 0;user-select:none;-webkit-user-select:none}
 .to.tren::before{content:"";position:absolute;inset:0 14px auto;border-top:4px dotted #E4CDB8}
 .goi .to.tren:not(.roi):not(.keo){animation:lung 2.4s ease-in-out infinite}
@@ -82,7 +81,7 @@ main{min-height:100dvh;display:flex;flex-direction:column;align-items:center;jus
 .to.hien .so{animation:nay .5s cubic-bezier(.3,1.7,.5,1)}
 @keyframes nay{0%{transform:scale(.7)}}
 .thu-ngay{font:700 calc(22*var(--d))/1.2 var(--tron);margin:0}
-.so{font:800 calc(122*var(--d))/.86 var(--tron);letter-spacing:-.03em;margin:calc(11*var(--d)) 0 0;color:var(--la)}
+.so{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font:800 calc(122*var(--d))/.86 var(--tron);letter-spacing:-.03em;margin:calc(11*var(--d)) 0 0;color:var(--la)}
 .do .so,.do .thu-ngay{color:var(--do)}
 .thang{font:600 max(15px,calc(18*var(--d)))/1.3 var(--tron);margin:0}
 .dip{font:700 max(14px,calc(16*var(--d)))/1.25 var(--tron);background:var(--vang);border-radius:99px;padding:5px 14px 3px;margin:calc(9*var(--d)) 0 0}
@@ -114,7 +113,7 @@ button.vat:active{transform:scale(.93);box-shadow:none}
 .vat.cham svg{animation:lung 1.6s ease-in-out infinite}
 
 /* ---------- phòng phụ: tiệm, hộp thư, sinh nhật ---------- */
-body.cophong{overflow:hidden}body.cophong main{visibility:hidden}
+body.cophong{overflow:hidden}body.cophong main{visibility:hidden}body.cophong main *{animation-play-state:paused!important}
 .phong{position:fixed;inset:0;z-index:20;color:var(--chu-nen);overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;outline:0;padding:calc(14px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));transition:background .8s,color .8s;animation:vao .28s ease-out}
 @keyframes vao{from{opacity:0;transform:translateY(18px)}}
 .phong>*{flex:none;width:min(100%,380px)}
@@ -137,7 +136,8 @@ body.cophong{overflow:hidden}body.cophong main{visibility:hidden}
 .bang{display:flex;flex-direction:column;gap:8px;background:#fff;color:var(--muc);border-radius:24px;padding:18px 18px 20px}
 .bang button{margin-top:6px}
 .tiendo{height:16px;border-radius:99px;background:#F6E7D7;overflow:hidden}.tiendo i{display:block;height:100%;border-radius:99px;background:var(--vang)}
-.nv .nguoi,.sinhnhat .nguoi{transform-origin:150px 348px;animation:tho2 3s ease-in-out infinite}
+.phong .nguoi,.tu .nguoi{transform-origin:150px 348px;animation:tho2 3s ease-in-out infinite}
+@keyframes tho2{50%{transform:scale(1.008,1.016)}}
 .nv .bong-tai{animation:none}
 .canh.nhon .khach{animation:nhay .4s ease-out 3}.canh.nhon .nv1{animation:nhay .4s ease-out .1s 2}
 @keyframes nhay{40%{transform:translateY(-46px)}}
@@ -147,14 +147,13 @@ body.cophong{overflow:hidden}body.cophong main{visibility:hidden}
 .hopthu{justify-content:flex-start}
 .luoi{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0}
 .la{display:flex;flex-direction:column;align-items:center;gap:8px;background:#fff;color:var(--muc);border-radius:20px;padding:16px 8px 12px;font:700 16px/1.25 var(--tron);box-shadow:0 4px 0 var(--bong)}
-.la svg{width:78px;display:block}.la.roi{box-shadow:none;background:none;color:inherit;opacity:.75}
+.la svg{width:78px;max-height:62px;display:block}.la.roi{box-shadow:none;background:none;color:inherit;opacity:.75}
 @keyframes lac2{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
 /* nút Về lịch luôn nằm ở đáy, thư cuộn mờ dần phía sau */
 .phong:has(>.day){padding-bottom:0}
 .hopthu>.day{position:sticky;bottom:0;z-index:3;width:calc(100% + 36px);margin:auto -18px 0;padding:12px 18px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--tuong) 12px);pointer-events:none}
 .hopthu>.day button{max-width:380px;pointer-events:auto}
 .lathu{background:repeating-linear-gradient(#fff 0 31px,#F0E0D0 31px 32px);color:var(--muc);border-radius:10px;padding:32px 22px;text-align:left;font-size:17.5px;line-height:32px;box-shadow:0 14px 26px -10px var(--bong)}
-.so{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .lathu p{text-wrap:pretty}.lathu h2{font-size:22px;line-height:32px;color:var(--do);margin-bottom:0}.lathu p+p{margin-top:32px}
 .sinhnhat.toi{background:#2B2350;color:#FFF3E0}
 .sinhnhat.toi .canh svg>g:first-child{filter:brightness(.72) saturate(.9)}
@@ -167,9 +166,7 @@ body.cophong{overflow:hidden}body.cophong main{visibility:hidden}
 @keyframes khoi{0%{opacity:.85}100%{opacity:0;transform:translateY(-26px)}}
 
 .hopthu .muc{font-size:20px;margin-top:4px}
-.la svg{max-height:62px}
 /* món để trên tờ lịch */
-.to{position:relative}
 .dan{position:absolute;inset:calc(62*var(--d)) calc(12*var(--d)) auto;display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:6px;pointer-events:none}
 .mondan{pointer-events:auto;grid-column:2}.mondan:nth-child(2){grid-area:1/1}
 button.mondan{--s:max(50px,calc(68*var(--d)));width:var(--s);height:var(--s);padding:6px;border-radius:50%;background:#FFF1DD;box-shadow:0 3px 0 #EBCFAE;animation:moc .5s cubic-bezier(.3,1.7,.5,1) both,lung 2.2s .6s ease-in-out infinite}
@@ -180,7 +177,6 @@ button.mondan{--s:max(50px,calc(68*var(--d)));width:var(--s);height:var(--s);pad
 .vui .goi-qua{animation:none}
 .bat{transform-box:fill-box;transform-origin:50% 100%;animation:bat .5s cubic-bezier(.3,1.7,.5,1)}
 @keyframes bat{from{transform:scale(.3)}}
-.phong .nguoi{transform-origin:150px 348px;animation:tho2 3s ease-in-out infinite}
 .kequa{border-top:2px solid #F6E7D7;padding-top:10px;margin-top:2px;min-width:0}
 .hangqua{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;border-bottom:7px solid #D9A35B;border-radius:4px;margin-bottom:8px}
 .hangqua::-webkit-scrollbar{display:none}
@@ -290,8 +286,6 @@ button.bongchat{position:absolute;z-index:7;top:calc(4*var(--c));right:0;width:5
 .tu.lich{padding:0;width:100%;display:flex;justify-content:center}
 .tu .meo{position:relative;top:auto;left:auto;margin:0;width:auto;height:var(--cao)}
 .tu .bay{top:38%}.tu .noi{top:4%;right:max(10px,50% - 190px)}
-.tu .nguoi{transform-origin:150px 348px;animation:tho2 3s ease-in-out infinite}
-@keyframes tho2{50%{transform:scale(1.008,1.016)}}
 .tu #chanT{transform-origin:114px 198px}.tu #chanP{transform-origin:186px 198px}
 .tu.vui #chanT{animation:vayT .3s ease-in-out 4 alternate}.tu.vui #chanP{animation:vayP .3s ease-in-out 4 alternate}
 @keyframes vayT{to{transform:rotate(62deg)}}@keyframes vayP{to{transform:rotate(-62deg)}}
@@ -335,8 +329,6 @@ ol svg{height:1.25em;width:1.25em;vertical-align:-.25em}
   .bia .so{font-size:calc(88*var(--d))}
   .duoi{width:min(30vw,300px);margin:0}
   .gon~.duoi{width:min(38vw,340px)}
-}
-@media (orientation:landscape) and (max-height:520px){
   .duoi .hang{flex-wrap:wrap}.hang>button:not(.vat){order:-1;flex:1 0 100%}
   /* phòng phụ: hình bên trái, chữ và nút bên phải */
   .phong{padding-inline:calc(18px + env(safe-area-inset-left)) calc(18px + env(safe-area-inset-right))}

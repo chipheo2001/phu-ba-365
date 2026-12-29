@@ -1,7 +1,7 @@
 "use strict";
 // Chụp 4 tấm với mèo rồi trang trí: dán phụ kiện, chọn khung, chọn kiểu ghép. Ảnh xử lý ngay trên máy, không gửi đi đâu.
 const Dai4 = (() => {
-  const { e, nut } = Phong, RONG = 960, CAO = 720;
+  const { e, nut } = Chung, RONG = 960, CAO = 720;
   // chỗ mèo đứng sẵn ở từng tấm, tính theo tâm và bề ngang so với ảnh
   const DUNG = [{ ma: "meo-tron", x: .81, y: .7, r: .42, g: 0 }, { ma: "meo-cuoi", x: .17, y: .73, r: .41, g: 6 }, { ma: "meo-ngu", x: .82, y: .77, r: .41, g: -7 }, { ma: "meo-cuoi", x: .5, y: .9, r: .45, g: 0 }];
   // W, H: cỡ ảnh ghép; o: các ô [x, y, rộng]; chan: chiều cao phần chữ
@@ -49,14 +49,9 @@ const Dai4 = (() => {
   // ---------- xong: lưu, gửi, hoặc sửa tiếp ----------
   async function xong(h, bo) {
     man(h); h.replaceChildren(e("p", "", "Đợi mèo rửa ảnh…"));
-    const cv = await ghep(bo), blob = await new Promise((r) => cv.toBlob(r, "image/jpeg", .92)), tep = new File([blob], "phu-ba-va-meo.jpg", { type: "image/jpeg" });
-    const dai = e("img", "dai"), url = URL.createObjectURL(blob); dai.src = url; dai.alt = "Ảnh chụp với mèo";
-    const luu = nut("Lưu hoặc gửi ảnh", async () => {
-      try {
-        if (navigator.canShare?.({ files: [tep] })) await navigator.share({ files: [tep] });
-        else { const a = e("a"); a.href = url; a.download = tep.name; a.click(); }
-      } catch { /* tự đóng bảng chia sẻ */ }
-    });
+    const tep = await Chung.tep(await ghep(bo), "phu-ba-va-meo.jpg"), dai = e("img", "dai"), url = URL.createObjectURL(tep);
+    dai.src = url; dai.alt = "Ảnh chụp với mèo";
+    const luu = nut("Lưu hoặc gửi ảnh", () => Chung.gui(tep).catch(() => {})); // tự đóng bảng chia sẻ thì thôi
     const hang = e("div", "hai"); hang.append(nut("Sửa tiếp", () => { URL.revokeObjectURL(url); trangTri(h, bo); }), nut("Xong", Phong.dong));
     h.replaceChildren(dai, luu, hang);
     h.scrollTo(0, 0);
@@ -226,5 +221,5 @@ const Dai4 = (() => {
     hang.append(mot, hai);
     h.append(e("h2", "", "Chụp kiểu nào?"), hang, e("p", "nho", "Ảnh chỉ nằm trong máy bạn."), nut("Quay lại", Phong.dong, "nhe"));
   }
-  return { mo, DUNG, ghep };
+  return { mo };
 })();

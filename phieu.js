@@ -1,7 +1,7 @@
 "use strict";
 // Phiếu cào: cào lớp bạc bằng ngón tay, ra phiếu đổi quà thật.
 const Phieu = (() => {
-  const { e, nut } = Phong;
+  const { e, nut } = Chung;
   function mo(x, xong, daCao = false) {
     const h = Phong.mo("cao", "Phiếu cào", xong), ve = e("div", "ve"), trong = e("div", "trong");
     trong.append(e("span", "", "Phiếu đổi quà"), e("strong", "", x.chu), e("span", "", "Phú Bà 365"));

@@ -1,7 +1,7 @@
 "use strict";
 // Lời nhắn giấu quanh trang: làm đúng chuyện thì lòi ra, mỗi lời hiện một lần.
 const Giau = (() => {
-  const { e, nut } = Phong;
+  const { $, e, nut } = Chung;
   const MACH = { gai: "Thử gãi mèo lâu lâu một chút xem.", cuaso: "Cửa sổ sau lưng mèo gõ được đó.", giuso: "Có con số nào giữ được không ta?", dosep: "Mèo mặc vest, đeo kính thì ra dáng lắm.", musn: "Mũ sinh nhật đâu có bắt phải đúng ngày.", namlan: "Có ngày nào bạn ghé mèo tới năm lần không?" };
   const TONG = 10;
   let dangMo = false;
@@ -31,19 +31,19 @@ const Giau = (() => {
   const cham = (so, ms, viec) => { let n = 0, luc = 0; return () => { const gio = Date.now(); n = gio - luc < ms ? n + 1 : 1; luc = gio; if (n === so) { n = 0; viec(); } }; };
   function canh(ve, ban) {
     const goi = (id) => { if (!ban()) thu(id, ve); };
-    document.getElementById("meo").addEventListener("pointerdown", cham(10, 1500, () => goi("gai")));
+    $("meo").addEventListener("pointerdown", cham(10, 1500, () => goi("gai")));
     const go = cham(4, 1200, () => goi("cuaso"));
-    document.addEventListener("pointerdown", (ev) => { if (!ban() && [document.body, document.documentElement, document.getElementById("man")].includes(ev.target)) go(); });
+    document.addEventListener("pointerdown", (ev) => { if (!ban() && [document.body, document.documentElement, $("man")].includes(ev.target)) go(); });
     let hen;
-    const chong = document.getElementById("chong");
+    const chong = $("chong");
     chong.addEventListener("pointerdown", (ev) => { if (ev.target.classList.contains("so") && !ev.target.closest(".tren,.bia")) hen = setTimeout(() => goi("giuso"), 1800); });
     for (const t of ["pointerup", "pointercancel", "pointerleave"]) chong.addEventListener(t, () => clearTimeout(hen));
     chong.addEventListener("contextmenu", (ev) => ev.preventDefault());
   }
   // lúc mở app: mất mạng, lâu ngày quay lại, khuya, hoặc ghé tới lần thứ năm
   async function lucMo(ve, lo) {
-    const d = new Date(), nay = d.toDateString(), [ngay, lan] = (Kho.nguon.lay("lan-mo") || "|0").split("|"), so = ngay === nay ? +lan + 1 : 1;
-    Kho.nguon.ghi("lan-mo", `${nay}|${so}`);
+    const d = new Date(), nay = d.toDateString(), [ngay, lan] = (Chung.nho.lay("lan-mo") || "|0").split("|"), so = ngay === nay ? +lan + 1 : 1;
+    Chung.nho.ghi("lan-mo", `${nay}|${so}`);
     if (!navigator.onLine && await thu("matmang", ve)) return;
     if (lo >= 3 && await thu("vang", ve)) return;
     if (d.getHours() >= 1 && d.getHours() < 4 && await thu("khuya", ve)) return;

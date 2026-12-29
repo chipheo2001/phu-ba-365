@@ -154,12 +154,11 @@ const VeMeo = (() => {
     const m = mauTay(c);
     return `<g class="chan" id="${p}${id}"><g transform="translate(${x} 0)"><path d="M66 178V190A23 21 0 0 0 112 190V178Q112 164 89 164Q66 164 66 178Z" fill="${m.tay}"/><path d="M66 188V191A23 21 0 0 0 112 191V188Q89 176 66 188Z" fill="${m.ban}"/><path d="M81 200V207M97 200V207" stroke="${m.ngon}" stroke-width="3" stroke-linecap="round"/></g></g>`;
   }
-  // tay giơ lên (đập tay, liếm chân, khều len): vai cố định, bàn tay đặt ở [x, y], thịt = lòng bàn tay
+  // tay giơ lên (đập tay, liếm chân, khều len): cánh tay nối từ VAI tới bàn tay, thịt = lòng bàn tay
   const VAI = { T: [92, 174], P: [208, 174] };
-  function gio(c, ben, [x, y], thit) {
-    const m = mauTay(c), [a, b] = VAI[ben], g = Math.atan2(y - b, x - a) * 180 / Math.PI - 90;
-    const d = `M${a} ${b}L${x.toFixed(1)} ${y.toFixed(1)}`;
-    return `<path d="${d}" stroke="#5B3117" stroke-opacity=".3" stroke-width="47" stroke-linecap="round"/><path d="${d}" stroke="${m.tay}" stroke-width="42" stroke-linecap="round"/><g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${g.toFixed(1)})"><path d="M-21.500 -4A21.500 21.500 0 1 0 21.500 -4Q0 -14 -21.500 -4Z" fill="${m.ban}"/>${thit ? `<g fill="#FF9DAE"><ellipse cx="0" cy="1" rx="9" ry="7"/><circle cx="-10.500" cy="9.500" r="4"/><circle cx="0" cy="13.500" r="4"/><circle cx="10.500" cy="9.500" r="4"/></g>` : `<path d="M-7.500 9V17M7.500 9V17" stroke="${m.ngon}" stroke-width="3" stroke-linecap="round"/>`}</g>`;
+  function gio(c, thit) {
+    const m = mauTay(c);
+    return `<path stroke="#5B3117" stroke-opacity=".3" stroke-width="47" stroke-linecap="round"/><path stroke="${m.tay}" stroke-width="42" stroke-linecap="round"/><g><path d="M-21.500 -4A21.500 21.500 0 1 0 21.500 -4Q0 -14 -21.500 -4Z" fill="${m.ban}"/>${thit ? `<g fill="#FF9DAE"><ellipse cx="0" cy="1" rx="9" ry="7"/><circle cx="-10.500" cy="9.500" r="4"/><circle cx="0" cy="13.500" r="4"/><circle cx="10.500" cy="9.500" r="4"/></g>` : `<path d="M-7.500 9V17M7.500 9V17" stroke="${m.ngon}" stroke-width="3" stroke-linecap="round"/>`}</g>`;
   }
   const BUOM = `<g id="canhBuom"><path d="M0 -2C-6 -16 -22 -18 -22 -7C-22 0 -10 2 0 0C-12 2 -18 8 -14 13C-9 17 -2 9 0 2Z" fill="#7C6BE0"/><path d="M0 -2C6 -16 22 -18 22 -7C22 0 10 2 0 0C12 2 18 8 14 13C9 17 2 9 0 2Z" fill="#7C6BE0"/><g fill="#FFD45C"><circle cx="-14" cy="-8" r="3.500"/><circle cx="14" cy="-8" r="3.500"/></g></g><path d="M0 -8V9M0 -8Q-3 -14 -6 -14M0 -8Q3 -14 6 -14" fill="none" stroke="#3E2012" stroke-width="2.800" stroke-linecap="round"/>`;
   const LEN = `<circle r="17" fill="#FF7FA3"/><path d="M-15 -6Q0 -14 14 -8M-17 2Q0 -8 17 1M-13 10Q0 0 15 9M-6 -15Q-12 0 -4 16M6 -16Q12 0 5 16" fill="none" stroke="#E4557F" stroke-width="2.600" stroke-linecap="round"/>`;
@@ -183,5 +182,5 @@ const VeMeo = (() => {
     return bau(150, 349, 92, 10, "#4A2A17", 'opacity=".16"') + duoi(c, p, GOC.dung) + `<clipPath id="${p}than"><path d="${THAN}"/></clipPath><g class="nguoi">` + chan(104) + chan(154) + than + (A.ve ? A.ve(p) : "") + ((b) => b + lat(b))(net("M114 198L84 243", "#2A1408", A.tay && !A.ngan && !A.phong ? 43 : 38, `opacity=".14" clip-path="url(#${p}than)"`)) + tay("chanT") + tay("chanP") + (CO[c.co].ve ? CO[c.co].ve() : "") + "</g>" + (boDau ? "" : dau(c, p, tinh));
   }
   const KHUNG = { nam: "0 0 360 214", dung: "-20 -46 340 412" };
-  return { nam, dung, dau, haiTay, gio, BUOM, LEN, duong, GOC, KHUNG, LOAI, MAC_DINH, NEN };
+  return { nam, dung, dau, haiTay, gio, VAI, BUOM, LEN, duong, GOC, KHUNG, LOAI, MAC_DINH, NEN };
 })();

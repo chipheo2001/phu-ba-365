@@ -1,10 +1,10 @@
 "use strict";
 // Điều ước sinh nhật: viết xong đưa mèo giữ, bóc hết tờ cuối mới được mở. Chỉ nằm trong máy này.
 const Uoc = (() => {
-  const { e, nut } = Phong, { o, p, k, t, e: b } = But, CUOI = self.CAU_HINH?.ngayCuoi || "2028-02-05";
+  const { e, nut } = Chung, { o, p, k, t, e: b } = But, CUOI = self.CAU_HINH?.ngayCuoi || "2028-02-05";
   const sao = (x, y, r, m) => p(Array.from({ length: 10 }, (_, i) => { const a = i * Math.PI / 5 - Math.PI / 2, q = i % 2 ? r * .5 : r; return `${i ? "L" : "M"}${(x + Math.cos(a) * q).toFixed(1)} ${(y + Math.sin(a) * q).toFixed(1)}`; }).join("") + "Z", m, 'stroke-linejoin="round"');
   const hu = (co, dong) => `<svg x="94" y="198" width="112" height="131" viewBox="0 0 120 140" aria-hidden="true">${b(60, 132, 42, 5, "#000", 'opacity=".12"')}${p("M22 44Q14 52 14 64V112a18 18 0 0 0 18 18h56a18 18 0 0 0 18-18V64Q106 52 98 44Z", "#E9F5FA", 'stroke="#C9E2ED" stroke-width="2.500"')}${co ? `<g class="saouoc">${sao(60, 90, 24, "#FFCB45")}</g>` : ""}${sao(34, 74, 5, "#FF8FA8")}${sao(88, 70, 6, "#A98BEB")}${sao(84, 112, 5, "#59B8A6")}${k("M26 62V104", "#fff", 5, 'opacity=".9"')}${o(24, 34, 72, 11, "#F7FCFE", 5, 'stroke="#C9E2ED" stroke-width="2"')}${dong ? o(22, 16, 76, 21, "#E8425A", 7) + k("M34 22V31M48 22V31M62 22V31M76 22V31M88 22V31", "#C92F45", 3) : ""}</svg>`;
-  const lay = () => { try { return JSON.parse(Kho.nguon.lay("dieu-uoc")); } catch { return null; } };
+  const lay = () => Chung.nho.doc("dieu-uoc", null);
   const con = () => { const [y, m, d] = CUOI.split("-").map(Number); return Math.max(0, Math.round((new Date(y, m - 1, d) - new Date(new Date().setHours(0, 0, 0, 0))) / 864e5)); };
   const xongNam = () => Kho.ngay >= CUOI || (con() === 0 && new Date() > new Date(`${CUOI}T23:59:59`));
 
@@ -14,7 +14,7 @@ const Uoc = (() => {
     const dua = nut("Đưa mèo giữ", () => {
       const chu = o1.value.trim();
       if (!chu) { o1.focus(); return; }
-      Kho.nguon.ghi("dieu-uoc", JSON.stringify({ chu, mo: false }));
+      Chung.nho.ghi("dieu-uoc", JSON.stringify({ chu, mo: false }));
       navigator.storage?.persist?.().catch(() => {});
       hinh.className = "canh"; hinh.innerHTML = Phong.om(hu(true, true)); h.classList.add("vui");
       h.replaceChildren(hinh, e("h2", "", "Mèo giữ rồi nha"), e("p", "", "Không ai mở ra coi được, kể cả bạn. Bóc xong tờ lịch cuối cùng, 05/02/2028, mèo trả lại."), nut("Về lịch", Phong.dong));
@@ -28,7 +28,7 @@ const Uoc = (() => {
     const h = Phong.mo("uoc", "Mèo trả điều ước", xong), hinh = e("div", "canh");
     hinh.innerHTML = Phong.om(`<g class="goi-qua">${hu(true, true)}</g>`);
     const mo = nut("Mở hũ", () => {
-      Kho.nguon.ghi("dieu-uoc", JSON.stringify({ ...x, mo: true }));
+      Chung.nho.ghi("dieu-uoc", JSON.stringify({ ...x, mo: true }));
       h.classList.add("vui");
       const to = e("article", "giaynho"), dap = e("p", "", "Thành thật chưa?"); to.append(e("p", "", x.chu));
       const tl = (cau) => { dap.textContent = cau; hai.replaceWith(nut("Về lịch", Phong.dong)); Phong.phaoGiay(h, 60); };

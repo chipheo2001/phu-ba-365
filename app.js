@@ -1,29 +1,12 @@
 "use strict";
 const { khoaCongKhai, ngayDau, ten, mayGui } = self.CAU_HINH;
-const $ = (id) => document.getElementById(id);
+const { $, e: the, nut, nho } = Chung;
 const lich = $("lich"), chong = $("chong"), duoi = $("duoi");
 const THU = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
 const THANG = ["Một", "Hai", "Ba", "Tư", "Năm", "Sáu", "Bảy", "Tám", "Chín", "Mười", "Mười Một", "Mười Hai"];
 
 // ---------- tiện ích ----------
-const nho = {
-  lay(k) { try { return localStorage.getItem(k); } catch { return null; } },
-  ghi(k, v) { try { localStorage.setItem(k, v); } catch { /* chế độ riêng tư */ } },
-  xoa(k) { try { localStorage.removeItem(k); } catch { /* chế độ riêng tư */ } },
-};
 const ngayCua = (iso) => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d); };
-function the(ten, lop, chu) {
-  const e = document.createElement(ten);
-  if (lop) e.className = lop;
-  if (chu != null) e.textContent = chu;
-  return e;
-}
-function nut(chu, viec, lop) {
-  const b = the("button", lop, chu);
-  b.type = "button";
-  b.onclick = viec;
-  return b;
-}
 
 // ---------- đang mở ở đâu ----------
 const ua = navigator.userAgent;
@@ -167,7 +150,7 @@ async function manLich() {
     duoi.replaceChildren(await hangDuoi());
     veBong();
     if (Uoc.toiHan) sauDo(() => Uoc.tra(manLich), 2200);
-    else if (!choNen && Tiem.lenDoi && Tiem.xu > 1) Meo.nhac("Tiệm lên đời rồi!");
+    else if (!choNen && Tiem.lenDoi && Tiem.xu > 1) Meo.noi("Tiệm lên đời rồi!");
     return;
   }
   const moi = toNgay(ds[i]), con = ds.length - i;

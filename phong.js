@@ -2,8 +2,7 @@
 // Phòng phụ mở đè lên lịch (tiệm, hộp thư, sinh nhật), kèm pháo giấy dùng chung.
 const Phong = (() => {
   let hop = null, dongXong = null;
-  const e = (the, lop, chu) => { const x = document.createElement(the); if (lop) x.className = lop; if (chu != null) x.textContent = chu; return x; };
-  const nut = (chu, viec, lop) => { const b = e("button", lop, chu); b.type = "button"; b.onclick = viec; return b; };
+  const { e } = Chung;
   function dong() {
     if (!hop) return;
     hop.remove(); hop = null;
@@ -41,7 +40,7 @@ const Phong = (() => {
   }
   // Mèo đứng, tay ôm một món
   const om = (mon, ma = "om") => `<svg viewBox="${VeMeo.KHUNG.dung}" aria-hidden="true">${VeMeo.dung(Meo.chon, ma)}${mon}</svg>`;
-  return { mo, dong, e, nut, phaoGiay, lo, om, get dangMo() { return !!hop; } };
+  return { mo, dong, phaoGiay, lo, om, get dangMo() { return !!hop; } };
 })();
 
 // Kho đồ gửi kèm tờ lịch. Nội dung nằm trong Cache "kem" do sw.js cất, dấu "đã xem" nằm trong localStorage.
@@ -56,13 +55,11 @@ const Kho = (() => {
       const kho = await caches.open("kem");
       for (const k of await kho.keys()) if (k.url.endsWith(`/kem/${loai}/${id}.json`)) await kho.delete(k);
     },
-    lay(k) { try { return localStorage.getItem(k); } catch { return null; } },
-    ghi(k, v) { try { localStorage.setItem(k, v); } catch { /* chế độ riêng tư */ } },
   };
-  const da = (loai) => { try { return JSON.parse(nguon.lay(`da-${loai}`)) || []; } catch { return []; } };
+  const da = (loai) => Chung.nho.doc(`da-${loai}`, []);
   return {
     nguon, da, ngay: "",
-    danh(loai, mon) { const cu = da(loai); if (!cu.some((x) => x.id === mon.id)) nguon.ghi(`da-${loai}`, JSON.stringify([...cu, mon])); },
+    danh(loai, mon) { const cu = da(loai); if (!cu.some((x) => x.id === mon.id)) Chung.nho.ghi(`da-${loai}`, JSON.stringify([...cu, mon])); },
     // món đã tới ngày mà chưa mở
     async cho(loai) {
       const id = new Set(da(loai).map((x) => x.id));

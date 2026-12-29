@@ -33,9 +33,8 @@ const PhuKien = (() => {
   let kho = new Map();
   function anh(ma) {
     if (!kho.has(ma)) {
-      const m = MON[ma], [, , w, h] = m.khung, a = new Image();
-      a.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${m.khung.join(" ")}" width="640" height="${640 * h / w}"><style>.mat-cuoi,.mat-ngu,.mieng-ha{opacity:0}${m.meo ? CO[ma.slice(4)] : ""}</style>${m.ve()}</svg>`);
-      kho.set(ma, a.decode().then(() => a));
+      const m = MON[ma];
+      kho.set(ma, Chung.anhSvg(m.khung.join(" "), m.ve(), 640, m.meo ? `.mat-cuoi,.mat-ngu,.mieng-ha{opacity:0}${CO[ma.slice(4)]}` : ""));
     }
     return kho.get(ma);
   }
@@ -62,15 +61,13 @@ const PhuKien = (() => {
     bachu: { ten: "Bà chủ", nen: "#F7BE36", o: sao(30, 32, 1) + sao(92, 88, .7) + sao(88, 24, .4) + sao(26, 94, .4), tua: "Bà chủ tương lai" },
   };
   const mauNen = (kh) => (typeof kh.nen === "function" ? kh.nen() : kh.nen);
-  const oHoa = (kh) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">${kh.o}</svg>`;
-  const nenCss = (ma) => { const kh = KHUNG[ma]; return `${mauNen(kh)}${kh.o ? ` url("data:image/svg+xml,${encodeURIComponent(oHoa(kh))}") 0 0/40px` : ""}`; };
+  const nenCss = (ma) => { const kh = KHUNG[ma]; return `${mauNen(kh)}${kh.o ? ` url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">${kh.o}</svg>`)}") 0 0/40px` : ""}`; };
   async function veNen(g, ma, W, H, tl) {
     const kh = KHUNG[ma];
     g.fillStyle = mauNen(kh); g.fillRect(0, 0, W, H);
     if (kh.o) {
-      const a = new Image(), c = document.createElement("canvas"), r = Math.max(8, Math.round(120 * tl)); c.width = c.height = r;
-      a.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(oHoa(kh)); await a.decode();
-      c.getContext("2d").drawImage(a, 0, 0, r, r);
+      const c = Chung.e("canvas"), r = Math.max(8, Math.round(120 * tl)); c.width = c.height = r;
+      c.getContext("2d").drawImage(await Chung.anhSvg("0 0 120 120", kh.o, 120), 0, 0, r, r);
       g.fillStyle = g.createPattern(c, "repeat"); g.fillRect(0, 0, W, H);
     }
     if (kh.lo) { g.fillStyle = "#F4EBDD"; const cao = 34 * tl, buoc = 62 * tl; for (let y = 22 * tl; y < H - cao; y += buoc) for (const x of [15 * tl, W - 45 * tl]) { g.beginPath(); g.roundRect(x, y, 30 * tl, cao, 7 * tl); g.fill(); } }

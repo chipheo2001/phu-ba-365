@@ -3,7 +3,7 @@
 // Mỗi động tác là một hàm theo tiến độ p (0 tới 1), trả về tư thế để meo.js vẽ:
 // dau [lệch x, lệch y, nghiêng], mat [x, y] hướng nhìn, duoi độ quẫy thêm.
 self.DongTac = (() => {
-  const $ = (id) => document.getElementById(id), lich = $("lich"), mem = (t) => t * t * (3 - 2 * t);
+  const { $ } = Chung, lich = $("lich"), mem = (t) => t * t * (3 - 2 * t);
   // nội suy qua các mốc [[p, giá trị], …], giá trị là số hoặc mảng số
   function moc(p, ds) {
     if (p <= ds[0][0]) return ds[0][1];
@@ -18,10 +18,13 @@ self.DongTac = (() => {
   const mo = (id, v) => $(id)?.setAttribute("opacity", v);
   const nham = (co) => lich.classList.toggle("nham", co);
   function gio(ben, cho, thit) {
-    const g = $("gio" + ben), chan = $("chan" + ben);
+    const g = $("gio" + ben), kieu = cho ? (thit ? "thit" : "mu") : "";
     if (!g) return;
-    g.innerHTML = cho ? VeMeo.gio(Meo.chon, ben, cho, thit) : "";
-    chan.style.opacity = cho ? 0 : "";
+    if ((g.dataset.kieu || "") !== kieu) { g.dataset.kieu = kieu; g.innerHTML = cho ? VeMeo.gio(Meo.chon, thit) : ""; $("chan" + ben).style.opacity = cho ? 0 : ""; }
+    if (!cho) return;
+    const [a, b] = VeMeo.VAI[ben], [x, y] = cho.map((v) => v.toFixed(1)), [vien, tay, ban] = g.children;
+    for (const net of [vien, tay]) net.setAttribute("d", `M${a} ${b}L${x} ${y}`);
+    ban.setAttribute("transform", `translate(${x} ${y}) rotate(${(Math.atan2(y - b, x - a) * 180 / Math.PI - 90).toFixed(1)})`);
   }
   const ngap = (v) => { const g = $("miengNgap"); if (!g) return; g.setAttribute("opacity", v > .03 ? 1 : 0); g.setAttribute("transform", `translate(150 152) scale(${(.45 + .55 * v).toFixed(3)} ${Math.max(v, .01).toFixed(3)}) translate(-150 -152)`); };
   const nhinToi = (x, y) => { const dx = x - 150, dy = y - 118, d = Math.hypot(dx, dy) || 1, m = Math.min(d / 90, 1); return [dx / d * m, dy / d * m]; };
