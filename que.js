@@ -27,7 +27,7 @@ const Que = (() => {
       to.append(e("p", "soque", `Quẻ số ${l.so}`), e("h2", "", l.bac), e("p", "loi", l.cau));
       hai.append(e("dt", "", "Nên"), e("dd", "", l.nen), e("dt", "", "Kỵ"), e("dd", "", l.ky));
       to.append(hai);
-      h.replaceChildren(to, e("p", "nho", "Quẻ của mèo, đúng sai mèo không chịu trách nhiệm."), nut("Về lịch", Phong.dong));
+      h.replaceChildren(to, e("p", "nho", "Quẻ của mèo, đúng sai mèo không chịu trách nhiệm."), Khoe.nut("Chụp quẻ gửi người tặng", "que", l), nut("Về lịch", Phong.dong, "nhe"));
       Phong.phaoGiay(h, 30);
     };
     canh.onpointerdown = lac;

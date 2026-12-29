@@ -148,7 +148,7 @@ button.mondan{--s:max(50px,calc(68*var(--d)));width:var(--s);height:var(--s);pad
 .mondan svg{display:block;width:100%;height:100%}
 @keyframes moc{from{transform:scale(0)}}
 /* quà mèo tha về */
-.phong.qua .canh svg{max-height:calc(100dvh - 270px)}
+.phong.qua .canh svg{max-height:calc(100dvh - 300px)}
 .goi-qua{transform-box:fill-box;transform-origin:50% 90%;animation:lac2 1.1s ease-in-out infinite}
 .vui .goi-qua{animation:none}
 .bat{transform-box:fill-box;transform-origin:50% 100%;animation:bat .5s cubic-bezier(.3,1.7,.5,1)}

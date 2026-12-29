@@ -47,7 +47,7 @@ const Qua = (() => {
       h.classList.add("vui"); chu1.textContent = mon.ten; phu.textContent = mon.cau;
       Phong.phaoGiay(h, 34);
       Kho.danh("qua", mon);
-      h.append(nut("Bày vào tiệm", Phong.dong));
+      h.append(Khoe.nut("Chụp hình gửi người tặng", "qua", mon), nut("Bày vào tiệm", Phong.dong, "nhe"));
     };
     canh.onpointerdown = moGoi;
     canh.onkeydown = (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); moGoi(); } };

@@ -6,19 +6,13 @@ const Phieu = (() => {
     const h = Phong.mo("cao", "Phiếu cào", xong), ve = e("div", "ve"), trong = e("div", "trong");
     trong.append(e("span", "", "Phiếu đổi quà"), e("strong", "", x.chu), e("span", "", "Phú Bà 365"));
     ve.append(trong);
-    const tua = e("h2", "", daCao ? "Phiếu của bạn" : "Có phiếu cào nè"), phu = e("p", "", daCao ? "Gửi phiếu cho người tặng để đổi." : "Lấy ngón tay cào lớp bạc đi.");
+    const tua = e("h2", "", daCao ? "Phiếu của bạn" : "Có phiếu cào nè"), phu = e("p", "", daCao ? "Chụp phiếu gửi cho người tặng để đổi." : "Lấy ngón tay cào lớp bạc đi.");
     h.append(tua, ve, phu);
     const lo = () => {
       Kho.danh("phieu", x);
-      tua.textContent = "Trúng rồi!"; phu.textContent = "Gửi phiếu cho người tặng để đổi. Chưa đổi liền thì phiếu nằm trong hộp thư.";
+      tua.textContent = "Trúng rồi!"; phu.textContent = "Chụp phiếu gửi cho người tặng để đổi. Chưa đổi liền thì phiếu nằm trong hộp thư.";
     };
-    const gui = nut("Gửi phiếu để đổi", async () => {
-      const text = `Tôi đổi phiếu này nha: ${x.chu}`;
-      try {
-        if (navigator.share) await navigator.share({ text });
-        else { await navigator.clipboard.writeText(text); gui.textContent = "Đã sao chép, dán gửi đi nha"; }
-      } catch { /* tự đóng bảng chia sẻ */ }
-    });
+    const gui = Khoe.nut("Chụp phiếu gửi để đổi", "phieu", x);
     const cat = nut(daCao ? "Quay lại" : "Để dành", () => (daCao ? xong() : Phong.dong()), "nhe");
     if (daCao) { h.append(gui, cat); return; }
 
