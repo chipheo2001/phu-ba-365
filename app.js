@@ -222,9 +222,16 @@ async function goiMay(duong, x) {
   const r = await fetch(mayGui + duong, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(x) });
   return { ma: r.status, ...(await r.json().catch(() => ({}))) };
 }
+// Cất đủ các lá thư "Mở khi…" vào hộp, trừ lá đã đọc. Trả về true nếu hộp có thêm lá.
+async function catHop(ds) {
+  if (!Array.isArray(ds) || !("caches" in window)) return false;
+  const kho = await caches.open("kem"), truoc = (await Kho.cho("thuMo")).length, da = new Set(Kho.da("thuMo").map((x) => x.id));
+  for (const x of ds) if (!da.has(x.id)) await kho.put(`kem/thuMo/${x.id}.json`, new Response(JSON.stringify(x)));
+  return (await Kho.cho("thuMo")).length > truoc;
+}
 async function ghiDanh(dk, matKhau) {
   const kq = await goiMay("/dangky", { matKhau, dk: dk.toJSON(), tz: muiGio() });
-  if (kq.ma === 200) { nho.ghi("da-gui", dk.endpoint); nho.ghi("mat-khau", matKhau); }
+  if (kq.ma === 200) { nho.ghi("da-gui", dk.endpoint); nho.ghi("mat-khau", matKhau); await catHop(kq.thuMo).catch(() => {}); }
   return kq;
 }
 const LOI_MAY = { 403: "Sai mật khẩu rồi. Hỏi lại người đưa link cho bạn nha.", 429: "Thử sai nhiều lần quá, một tiếng nữa quay lại nha.", 503: "Mèo chưa dậy. Nhắn người đưa link cho bạn giúp mèo." };
@@ -271,7 +278,8 @@ async function chamMay(reg) {
     const dk = await reg.pushManager.getSubscription();
     if (!dk) return;
     const kq = dungKhoa(dk) ? await goiMay("/cham", { endpoint: dk.endpoint, tz: muiGio() }) : { ma: 200, biet: false };
-    if (kq.ma !== 200 || kq.biet) return;
+    if (kq.ma !== 200) return;
+    if (kq.biet) { if (await catHop(kq.thuMo) && !ban() && !chong.querySelector(".roi,.keo")) manLich(); return; }
     const mk = nho.lay("mat-khau");
     if (mk && dungKhoa(dk) && (await ghiDanh(dk, mk)).ma === 200) return;
     if (!ban()) manBat(reg, "Mèo cần bạn bật lại thông báo.");
