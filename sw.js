@@ -1,6 +1,6 @@
 // Nhận thông báo mỗi sáng, cất lời nhắn vào máy và cho mở khi mất mạng.
 importScripts("config.js");
-const VO = "vo-6"; // tăng số này mỗi khi đổi giao diện
+const VO = "vo-7"; // tăng số này mỗi khi đổi giao diện
 const THU = "thu";
 const MEO = "meo"; // tên mèo người dùng đặt, để thông báo gọi đúng tên
 const TEP = ["./", "style.css", "vemeo.js", "meo.js", "tudo.js", "app.js", "config.js", "manifest.webmanifest", "icons/icon-192.png",

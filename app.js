@@ -36,8 +36,6 @@ function toBia() {
   const con = Math.round((ngayCua(ngayDau) - new Date(new Date().setHours(0, 0, 0, 0))) / 86400000);
   if (con > 0) {
     to.append(the("p", "thu-ngay", "Tờ đầu tiên còn"), the("p", "so", String(con)), the("p", "thang", "ngày nữa"));
-    const d = ngayCua(ngayDau);
-    to.append(the("p", "", `8 giờ sáng ${THU[d.getDay()]}, ${d.getDate()}/${d.getMonth() + 1} ${Meo.ten || "mèo"} sẽ gọi.`));
   } else {
     to.append(the("h1", "", ten), the("p", "", "Mỗi sáng 8 giờ có một tờ lịch mới."));
   }
