@@ -202,6 +202,31 @@ button.mondan{--s:max(50px,calc(68*var(--d)));width:var(--s);height:var(--s);pad
 .dai4 .la svg{max-height:150px;width:auto}
 .mau4{width:52px;height:150px;background:var(--tuong);border-radius:6px;padding:5px;display:flex;flex-direction:column;gap:4px}.mau4 i{flex:1;background:var(--cam);border-radius:4px}
 
+/* tám với mèo */
+button.bongchat{position:absolute;z-index:7;top:calc(4*var(--c));right:0;width:54px;height:42px;padding:0;border-radius:20px;background:#fff;box-shadow:0 3px 0 var(--bong);display:flex;align-items:center;justify-content:center;gap:5px;transition:opacity .2s}
+.bongchat::after{content:"";position:absolute;left:9px;bottom:-7px;border:8px solid transparent;border-top-color:#fff;border-bottom:0;transform:skewX(24deg)}
+.bongchat i,.cho i{width:7px;height:7px;border-radius:50%;background:var(--cam-dam);animation:cham3 1.5s ease-in-out infinite}
+:is(.bongchat,.cho) i:nth-child(2){animation-delay:.18s}:is(.bongchat,.cho) i:nth-child(3){animation-delay:.36s}
+@keyframes cham3{0%,60%,100%{transform:none;opacity:.55}30%{transform:translateY(-4px);opacity:1}}
+.noi.hien~.bongchat,.tu .bongchat{opacity:0;pointer-events:none}
+.phong.chat{justify-content:flex-start;align-items:stretch;gap:0;padding:0;overflow:hidden;bottom:auto;height:100dvh}
+.phong.chat>*{width:min(100%,560px);margin-inline:auto}
+.chat header{display:flex;align-items:center;gap:10px;text-align:left;padding:calc(8px + env(safe-area-inset-top)) 14px 8px}
+.chat header>div:nth-child(2){flex:1;min-width:0}.chat header h2{font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chat header p{font-size:14px;line-height:1.35}
+.chat header button{width:auto;font-size:17px;padding:9px 16px 7px;border-radius:14px;box-shadow:0 4px 0 var(--cam-dam)}
+.matchat{width:64px;flex:none}.matchat svg{display:block;width:100%;overflow:visible}
+.loichat{flex:1 1 0!important;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding:12px 14px 16px;text-align:left}
+.loichat>p{max-width:82%;padding:10px 15px;border-radius:20px;font-size:17px;line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap}
+.loichat>.meo{position:static;width:auto;margin:0;align-self:flex-start;background:#fff;color:var(--muc);border-bottom-left-radius:6px;pointer-events:auto}
+.loichat>.toi{align-self:flex-end;background:var(--cam);color:var(--muc);border-bottom-right-radius:6px}
+.loichat>.cho{display:flex;gap:5px;padding:16px 18px}
+.loichat button.nhannguoi{align-self:flex-start;width:auto;font-size:17px;padding:11px 18px 9px;border-radius:16px}
+.khan{background:#FFF3E0;color:var(--muc);border-radius:18px;padding:16px;display:grid;gap:12px}
+.gochat{display:flex;gap:8px;padding:8px 14px calc(10px + env(safe-area-inset-bottom));background:var(--nang)}
+.gochat input{flex:1;min-width:0;font:500 17px/1.3 var(--chu);color:var(--muc);background:#fff;border:0;border-radius:18px;padding:12px 16px}
+.gochat input:focus-visible{outline:3px solid var(--cam-dam)}.gochat input::placeholder{color:#8A6A55;opacity:1}
+.gochat button{width:auto;font-size:17px;padding:11px 18px 8px;border-radius:16px;box-shadow:0 4px 0 var(--cam-dam)}
+
 /* ---------- phòng thay đồ ---------- */
 .tu .gay,.tu .chong,.tu .zzz{display:none}
 .tu.lich{padding:0;width:100%;display:flex;justify-content:center}

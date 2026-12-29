@@ -134,6 +134,13 @@ let henSau;
 function sauDo(viec, ms) { clearTimeout(henSau); henSau = setTimeout(() => { if (!ban()) viec(); }, ms); }
 const ban = () => TuDo.dangMo || Phong.dangMo; // đang ở phòng khác thì đừng vẽ lại lịch
 
+// Tám với mèo: chỉ khi không còn tờ nào chờ bóc
+async function goiChat(hoi) {
+  const dk = await (await navigator.serviceWorker.ready).pushManager.getSubscription();
+  return dk ? goiMay("/chat", { endpoint: dk.endpoint, ten: Meo.ten, hoi }) : { ma: 403 };
+}
+const veBong = () => Chat.bongBong(goiChat, manLich, !lich.classList.contains("gon") && !chong.querySelector(".tren"));
+
 async function manLich() {
   lich.classList.remove("gon");
   Meo.goi(false);
@@ -142,6 +149,7 @@ async function manLich() {
   if (!ds.length) {
     chong.replaceChildren(toBia());
     duoi.replaceChildren(nutThay());
+    veBong();
     return;
   }
   // Tờ trên cùng là tờ bóc gần nhất. Lỡ mấy hôm thì bóc lần lượt từng tờ, không mất câu nào.
@@ -157,6 +165,7 @@ async function manLich() {
     await danMon(tren);
     chong.replaceChildren(tren);
     duoi.replaceChildren(await hangDuoi());
+    veBong();
     if (Uoc.toiHan) sauDo(() => Uoc.tra(manLich), 2200);
     else if (!choNen && Tiem.lenDoi && Tiem.xu > 1) Meo.nhac("Tiệm lên đời rồi!");
     return;
@@ -165,6 +174,7 @@ async function manLich() {
   moi.setAttribute("aria-hidden", "true");
   chong.replaceChildren(moi, tren);
   duoi.replaceChildren(the("p", "", con > 1 ? `Còn ${con} tờ chưa bóc, kéo xuống để bóc.` : "Kéo tờ lịch xuống để bóc."));
+  Chat.bongBong(goiChat, manLich, false);
   Meo.goi(true);
   choBoc(tren, async () => { nho.ghi("da-boc", ds[i].ngay); await manLich(); (chong.querySelector(".tren") || chong.lastChild).classList.add("hien"); henGiau(); });
 }
@@ -190,6 +200,7 @@ function bia(tieuDe, chu) {
   const to = the("article", "to bia");
   to.append(the("h1", "", tieuDe), the("p", "", chu));
   lich.classList.add("gon");
+  Chat.bongBong(goiChat, manLich, false);
   Meo.goi(false);
   chong.replaceChildren(to);
 }
@@ -279,6 +290,7 @@ async function chamMay(reg) {
     if (!dk) return;
     const kq = dungKhoa(dk) ? await goiMay("/cham", { endpoint: dk.endpoint, tz: muiGio() }) : { ma: 200, biet: false };
     if (kq.ma !== 200) return;
+    if (kq.biet && Chat.bat !== !!kq.chat) { Chat.bat = !!kq.chat; veBong(); }
     if (kq.biet) { if (await catHop(kq.thuMo) && !ban() && !chong.querySelector(".roi,.keo")) manLich(); return; }
     const mk = nho.lay("mat-khau");
     if (mk && dungKhoa(dk) && (await ghiDanh(dk, mk)).ma === 200) return;
