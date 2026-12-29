@@ -2,8 +2,6 @@
 // Chụp 4 tấm với mèo rồi trang trí: dán phụ kiện, chọn khung, chọn kiểu ghép. Ảnh xử lý ngay trên máy, không gửi đi đâu.
 const Dai4 = (() => {
   const { e, nut } = Chung, RONG = 960, CAO = 720;
-  // chỗ mèo đứng sẵn ở từng tấm, tính theo tâm và bề ngang so với ảnh
-  const DUNG = [{ ma: "meo-tron", x: .81, y: .7, r: .42, g: 0 }, { ma: "meo-cuoi", x: .17, y: .73, r: .41, g: 6 }, { ma: "meo-ngu", x: .82, y: .77, r: .41, g: -7 }, { ma: "meo-cuoi", x: .5, y: .9, r: .45, g: 0 }];
   // W, H: cỡ ảnh ghép; o: các ô [x, y, rộng]; chan: chiều cao phần chữ
   const KIEU = {
     dai: { ten: "Dải 4 ảnh", W: 1080, H: 3320, chan: 264, o: [0, 1, 2, 3].map((i) => [60, 60 + i * 759, 960]) },
@@ -64,12 +62,13 @@ const Dai4 = (() => {
     const dau = e("header"), san = e("div", "san"), giay = e("div", "giayanh"), lop = e("div", "lopdan"), vien = e("div", "vien"), hang = e("div", "hangtam"), bang = e("div", "bangtt"), tab = e("div", "loai"), ke = e("div", "kett"), nhac = e("p", "", NHAC);
     const tam = () => bo.tam[bo.nay];
     let mon = null, muc = "phukien", lanVe = 0;
+    const sua = () => muc === "phukien" || muc === "meo", laMeo = (s) => PhuKien.MON[s.ma].meo;
     dau.append(nut("Chụp lại", () => bo.lai(h), "nhe"), e("h2", "", "Trang trí ảnh"), nut("Xong", () => xong(h, bo)));
 
     // --- dán, kéo, phóng, xoay
     const dat = (el, s) => { const [, , w, c] = PhuKien.MON[s.ma].khung; el.style.cssText = `left:${s.x * 100}%;top:${s.y * 100}%;width:${s.r * 100}%;aspect-ratio:${w}/${c};transform:translate(-50%,-50%) rotate(${s.g}deg)`; };
     const oCua = (s) => lop.children[tam().dan.indexOf(s)];
-    function chon(s) { mon = s; vien.hidden = !s; if (s) dat(vien, s); }
+    function chon(s) { mon = s; vien.hidden = !s; if (s) { dat(vien, s); doi.hidden = !laMeo(s); } }
     const lai = () => { if (mon) { dat(oCua(mon), mon); dat(vien, mon); } };
     function veLop() {
       lop.replaceChildren(...tam().dan.map((s) => {
@@ -87,7 +86,11 @@ const Dai4 = (() => {
     const xoa = nut("", () => mon && bo1(mon), "xoadan"), nam = e("span", "namdan");
     xoa.setAttribute("aria-label", "Bỏ món này"); xoa.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7L17 17M17 7L7 17" stroke="currentColor" stroke-width="3.400" stroke-linecap="round"/></svg>';
     nam.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16L16 8M10 7.500H16.500V14M7.500 10V16.500H14" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    vien.append(xoa, nam); vien.hidden = true;
+    // mèo có thêm nút đổi dáng ngay trên hình
+    const doi = nut("", () => mon && doiDang(mon, DangChup.khac(mon.ma)), "doidang");
+    doi.setAttribute("aria-label", "Đổi dáng mèo"); doi.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9A7.500 7.500 0 0 0 5.500 8M5 15A7.500 7.500 0 0 0 18.500 16M5 4V8.500H9.500M19 20V15.500H14.500" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    function doiDang(s, ma) { Object.assign(s, DangChup.dat(ma, s.x < .5 ? 0 : 1)); veLop(); chon(s); veHang(); veKe(); }
+    vien.append(xoa, nam, doi); vien.hidden = true;
     const ngon = new Map(); let goc = null;
     const kep = (v, a, b) => Math.min(b, Math.max(a, v));
     function lamGoc(tay) { // ghi lại lúc bắt đầu để tính theo độ lệch, không bị trôi
@@ -95,7 +98,7 @@ const Dai4 = (() => {
       goc = mon && { s: { ...mon }, r, tay, q: [...ngon.values()].map((v) => [...v]) };
     }
     giay.onpointerdown = (ev) => {
-      if (muc !== "phukien" || ev.target.closest(".xoadan")) return;
+      if (!sua() || ev.target.closest(".xoadan,.doidang")) return;
       const tay = !!ev.target.closest(".namdan"), d = ev.target.closest(".mondan2");
       ngon.set(ev.pointerId, [ev.clientX, ev.clientY]);
       try { giay.setPointerCapture(ev.pointerId); } catch { /* kệ */ }
@@ -123,7 +126,7 @@ const Dai4 = (() => {
 
     // --- hàng bốn tấm nhỏ
     function veHang() {
-      const co = muc === "phukien" || (muc === "kieu" && bo.kieu === "mot");
+      const co = sua() || (muc === "kieu" && bo.kieu === "mot");
       hang.hidden = !co; if (!co) return;
       hang.replaceChildren(...bo.tam.map((t, i) => {
         const b = nut("", () => { bo.nay = i; chon(null); ve(); }), c = e("canvas"), g = c.getContext("2d"); c.width = 120; c.height = 90;
@@ -131,9 +134,9 @@ const Dai4 = (() => {
         b.append(c); b.setAttribute("aria-label", `Tấm ${i + 1}`); b.setAttribute("aria-pressed", i === bo.nay); return b;
       }));
       if (muc === "phukien") hang.append(nut("Dán cả 4", () => {
-        const ds = tam().dan.filter((s) => !PhuKien.MON[s.ma].meo);
+        const ds = tam().dan.filter((s) => !laMeo(s));
         if (!ds.length) { nhac.textContent = "Dán món nào đó lên tấm này trước đã."; return; }
-        for (const t of bo.tam) if (t !== tam()) t.dan = [...t.dan.filter((s) => PhuKien.MON[s.ma].meo), ...ds.map((s) => ({ ...s }))];
+        for (const t of bo.tam) if (t !== tam()) t.dan = [...t.dan.filter(laMeo), ...ds.map((s) => ({ ...s }))];
         nhac.textContent = "Đã dán y vậy lên cả 4 tấm."; veHang();
       }, "chep"));
     }
@@ -142,7 +145,11 @@ const Dai4 = (() => {
     const o = (hinh, ten, viec, dang) => { const b = nut("", viec, "o"); b.innerHTML = hinh; b.append(e("span", "", ten)); if (dang != null) b.setAttribute("aria-pressed", dang); return b; };
     function veKe() {
       const cuon = ke.scrollLeft;
-      ke.replaceChildren(...(muc === "phukien" ? Object.entries(PhuKien.MON).map(([ma, m]) => o(PhuKien.svg(m), m.ten, () => {
+      const meoNay = tam().dan.filter(laMeo).at(-1);
+      ke.replaceChildren(...(muc === "meo" ? Object.entries(DangChup.DS).map(([ma, d]) => o(PhuKien.svg(PhuKien.MON[`meo-${ma}`]), d.ten, () => {
+        let s = tam().dan.filter(laMeo).at(-1); if (!s) tam().dan.push(s = { x: .8 }); // tấm này lỡ bỏ mèo rồi thì thêm lại
+        doiDang(s, ma);
+      }, meoNay?.ma === `meo-${ma}`)) : muc === "phukien" ? Object.entries(PhuKien.MON).filter(([, m]) => !m.meo).map(([ma, m]) => o(PhuKien.svg(m), m.ten, () => {
         if (tam().dan.length >= 14) { nhac.textContent = "Nhiều quá rồi, bỏ bớt món nào đi."; return; }
         const s = { ma, x: m.x ?? .5, y: m.y ?? .5, r: m.r, g: 0 }; while (tam().dan.some((t) => Math.hypot(t.x - s.x, t.y - s.y) < .02)) { s.x += .05; s.y += .05; }
         tam().dan.push(s); veLop(); chon(s); veHang(); nhac.textContent = NHAC;
@@ -154,19 +161,19 @@ const Dai4 = (() => {
       const lan = ++lanVe;
       for (const b of tab.children) b.setAttribute("aria-selected", b.dataset.k === muc);
       veKe(); veHang();
-      nhac.textContent = muc === "phukien" ? NHAC : muc === "khung" ? "Chọn khung cho cả tấm hình." : bo.kieu === "mot" ? "Chọn tấm muốn phóng lớn." : "Chọn cách xếp ảnh.";
-      if (muc === "phukien") { giay.className = "giayanh"; veLop(); giay.replaceChildren(tam().anh, lop, vien); return; }
+      nhac.textContent = muc === "phukien" ? NHAC : muc === "meo" ? "Chọn dáng cho mèo ở tấm này." : muc === "khung" ? "Chọn khung cho cả tấm hình." : bo.kieu === "mot" ? "Chọn tấm muốn phóng lớn." : "Chọn cách xếp ảnh.";
+      if (sua()) { giay.className = "giayanh"; veLop(); giay.replaceChildren(tam().anh, lop, vien); return; }
       const cv = await ghep(bo, .42).catch(() => null);
       if (lan !== lanVe || !cv) return;
       giay.className = "giayanh xem"; giay.replaceChildren(cv);
     }
-    for (const [k, ten] of [["phukien", "Phụ kiện"], ["khung", "Khung"], ["kieu", "Kiểu ghép"]]) { const b = nut(ten, () => { muc = k; chon(null); ke.scrollLeft = 0; ve(); }); b.dataset.k = k; b.setAttribute("role", "tab"); tab.append(b); }
+    for (const [k, ten] of [["phukien", "Phụ kiện"], ["meo", "Dáng mèo"], ["khung", "Khung"], ["kieu", "Kiểu ghép"]]) { const b = nut(ten, () => { muc = k; chon(null); ke.scrollLeft = 0; ve(); }); b.dataset.k = k; b.setAttribute("role", "tab"); tab.append(b); }
     tab.setAttribute("role", "tablist"); nhac.setAttribute("aria-live", "polite");
     san.append(giay); bang.append(hang, tab, ke, nhac);
     h.replaceChildren(dau, san, bang);
     ve();
   }
-  const vaoTrangTri = (h, anh, lai) => { PhuKien.quen(); trangTri(h, { tam: anh.map((a, i) => ({ anh: a, dan: [{ ...DUNG[i] }] })), nay: 0, khung: "tron", kieu: "dai", lai }); };
+  const vaoTrangTri = (h, anh, lai, dang = DangChup.bon()) => { PhuKien.quen(); trangTri(h, { tam: anh.map((a, i) => ({ anh: a, dan: [dang[i]] })), nay: 0, khung: "tron", kieu: "dai", lai }); };
 
   // ---------- chụp ----------
   function chonAnh(h, loi) { // không mở được camera: chọn 4 ảnh có sẵn
@@ -193,7 +200,8 @@ const Dai4 = (() => {
     if (!h.isConnected) return tat();
     const v = e("video"), khung = e("div", "ngam"), con = e("div", "vach"), dem = e("div", "dem3"), cho = e("div", "mondan2"), phu = e("p", "", "Bốn tấm liên tiếp, mỗi tấm đếm ngược ba giây. Chụp xong mới trang trí.");
     v.muted = true; v.playsInline = true; v.autoplay = true; v.setAttribute("playsinline", ""); v.srcObject = luong;
-    const ve = (i) => { const d = DUNG[i], m = PhuKien.MON[d.ma]; cho.innerHTML = PhuKien.svg(m); cho.style.cssText = `left:${d.x * 100}%;top:${d.y * 100}%;width:${d.r * 100}%;aspect-ratio:${m.khung[2]}/${m.khung[3]};transform:translate(-50%,-50%) rotate(${d.g}deg)`; };
+    const dang = DangChup.bon(); // bốn dáng cho lượt này, lần chụp sau lại khác
+    const ve = (i) => { const d = dang[i], m = PhuKien.MON[d.ma]; cho.innerHTML = PhuKien.svg(m); cho.style.cssText = `left:${d.x * 100}%;top:${d.y * 100}%;width:${d.r * 100}%;aspect-ratio:${m.khung[2]}/${m.khung[3]};transform:translate(-50%,-50%) rotate(${d.g}deg)`; };
     ve(0); for (let i = 0; i < 4; i++) con.append(e("i"));
     khung.append(v, cho, dem);
     const bam = nut("Bắt đầu chụp", async () => {
@@ -208,14 +216,14 @@ const Dai4 = (() => {
         await nghi(500);
       }
       tat();
-      try { vaoTrangTri(h, tam, batDau); } catch { chonAnh(h, "Chưa ghép được ảnh. Thử lại, hoặc chọn 4 ảnh có sẵn."); }
+      try { vaoTrangTri(h, tam, batDau, dang); } catch { chonAnh(h, "Chưa ghép được ảnh. Thử lại, hoặc chọn 4 ảnh có sẵn."); }
     }), thoi = nut("Thôi", Phong.dong, "nhe");
     h.replaceChildren(khung, con, phu, bam, thoi);
   }
   function mo(chup) { // bảng chọn kiểu ảnh
     const h = Phong.mo("dai4", "Chụp ảnh", tat), hang = e("div", "luoi"), mot = e("button", "la"), hai = e("button", "la");
     mot.type = hai.type = "button";
-    mot.innerHTML = PhuKien.svg(PhuKien.MON["meo-tron"]); mot.append(e("span", "", "Mình mèo thôi"));
+    mot.innerHTML = PhuKien.svg(PhuKien.MON["meo-chuv"]); mot.append(e("span", "", "Mình mèo thôi"));
     hai.innerHTML = `<div class="mau4">${"<i></i>".repeat(4)}</div>`; hai.append(e("span", "", "Tôi với mèo, 4 tấm"));
     mot.onclick = () => chup(mot.querySelector("span")); hai.onclick = () => batDau(h);
     hang.append(mot, hai);

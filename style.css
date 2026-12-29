@@ -9,7 +9,7 @@ html{background:var(--tuong)}
 html,body{margin:0;min-height:100%;color:var(--muc);font:500 17px/1.55 var(--chu);-webkit-text-size-adjust:100%}
 body{overflow-x:hidden;overscroll-behavior:none}
 /* ô nắng buổi sáng trên tường, ban đêm thành ánh trăng */
-.nang{position:fixed;inset:0;z-index:-1;overflow:hidden;display:flex;gap:18px;justify-content:center;transform:skewX(-16deg) translateX(8%)}
+.nang{-webkit-mask:linear-gradient(transparent,#000 110px);mask:linear-gradient(transparent,#000 110px);position:fixed;inset:0;z-index:-1;overflow:hidden;display:flex;gap:18px;justify-content:center;transform:skewX(-16deg) translateX(8%)}
 .nang i{width:min(38vw,250px);height:74%;margin-top:-4vh;background:linear-gradient(transparent 49%,var(--tuong) 49% 51.5%,transparent 51.5%) var(--nang);border-radius:0 0 18px 18px}
 main{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(18*var(--d));padding:calc(12px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left))}
 .lich{position:relative;width:min(100%,calc(344*max(1px,var(--d))));padding-top:calc(172*var(--c))}
@@ -213,7 +213,6 @@ button.mondan{--s:max(50px,calc(68*var(--d)));width:var(--s);height:var(--s);pad
 /* chụp dải ảnh */
 .ngam{position:relative;aspect-ratio:4/3;border-radius:24px;overflow:hidden;background:#2B2350}
 .ngam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
-.meo4.cuoi :is(.mat-cuoi,.mieng-ha),.meo4.ngu .mat-ngu{opacity:1}.meo4:is(.cuoi,.ngu) .mat-mo{opacity:0}
 .dem3{position:absolute;inset:0;display:grid;place-items:center;font:800 130px/1 var(--tron);color:#fff;-webkit-text-stroke:5px #4A2A17;paint-order:stroke fill}
 .ngam::after{content:"";position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.ngam.nhay::after{animation:nhaysang .45s ease-out}
 @keyframes nhaysang{from{opacity:1}}
@@ -236,9 +235,9 @@ button.mondan{--s:max(50px,calc(68*var(--d)));width:var(--s);height:var(--s);pad
 .lopdan{position:absolute;inset:0;overflow:hidden;border-radius:20px}
 .vien{position:absolute;pointer-events:none;border:2.5px dashed #fff;border-radius:10px;filter:drop-shadow(0 0 1.5px #4A2A17)}
 .vien[hidden]{display:none}
-.vien button.xoadan,.vien .namdan{position:absolute;pointer-events:auto;width:32px;height:32px;padding:6px;border-radius:50%;box-shadow:none;color:#fff;background:var(--do)}
-.vien button.xoadan{top:-17px;left:-17px}.vien .namdan{right:-17px;bottom:-17px;background:var(--la);cursor:nwse-resize;touch-action:none}
-.vien :is(.xoadan,.namdan)::before{content:"";position:absolute;inset:-7px}
+.vien button,.vien .namdan{position:absolute;pointer-events:auto;width:32px;height:32px;padding:6px;border-radius:50%;box-shadow:none;color:#fff;background:var(--do)}
+.vien button.xoadan{top:-17px;left:-17px}.vien button.doidang{top:-17px;right:-17px;background:var(--cam-dam)}.vien button[hidden]{display:none}.vien .namdan{right:-17px;bottom:-17px;background:var(--la);cursor:nwse-resize;touch-action:none}
+.vien :is(button,.namdan)::before{content:"";position:absolute;inset:-7px}
 .vien svg{display:block;width:100%;height:100%}
 .bangtt{background:#fff;color:var(--muc);border-radius:26px 26px 0 0;box-shadow:0 -10px 26px -10px var(--bong);padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 .hangtam{display:flex;gap:8px;justify-content:center;align-items:center;padding:12px 14px 2px}.hangtam[hidden]{display:none}
@@ -246,7 +245,7 @@ button.mondan{--s:max(50px,calc(68*var(--d)));width:var(--s);height:var(--s);pad
 .hangtam canvas{display:block;width:100%;height:100%;object-fit:cover;border-radius:8px}
 .hangtam button[aria-pressed=true]{border-color:var(--cam-dam)}
 .hangtam button.chep{flex:none;width:auto;white-space:nowrap;padding:2px 12px 0;font-size:15px;background:#F6E7D7}
-.trangtri .loai{justify-content:center;padding-block:6px}
+.trangtri .loai{gap:2px;padding:6px 10px}.trangtri .loai button{font-size:15px;padding-inline:11px}.trangtri .loai>:first-child{margin-left:auto}.trangtri .loai>:last-child{margin-right:auto}
 .kett{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:4px 16px 8px}.kett::-webkit-scrollbar{display:none}
 .kett>:first-child{margin-left:auto}.kett>:last-child{margin-right:auto}
 .kett .o{flex:none;width:82px;padding-inline:6px}.kett .o svg{height:52px;border-radius:0}

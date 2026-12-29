@@ -24,9 +24,7 @@ const PhuKien = (() => {
     phuba: { ten: "Nhãn Phú Bà", khung: [0, 0, 220, 72], r: .36, x: .24, y: .87, ve: nhan("#FFCB45", "#D23B4B"), chu: ["Phú Bà", 126, 49, 40, "#4A2A17"] },
     giamdoc: { ten: "Nhãn Giám đốc", khung: [0, 0, 220, 72], r: .36, x: .24, y: .87, ve: nhan("#FFFDF8", "#1C6E5A"), chu: ["Giám đốc", 128, 47, 34, "#1C6E5A"] },
   };
-  const CO = { tron: "", cuoi: ".mat-cuoi,.mieng-ha{opacity:1}.mat-mo{opacity:0}", ngu: ".mat-ngu{opacity:1}.mat-mo{opacity:0}" };
-  for (const [ma, ten] of [["tron", "Mèo"], ["cuoi", "Mèo cười"], ["ngu", "Mèo lim dim"]])
-    MON[`meo-${ma}`] = { ten, meo: true, khung: VeMeo.KHUNG.dung.split(" ").map(Number), r: .34, x: .82, y: .74, ve: () => `<g class="meo4 ${ma}">${VeMeo.dung(Meo.chon, `d${ma}`)}</g>` };
+  for (const [ma, d] of Object.entries(DangChup.DS)) MON[`meo-${ma}`] = { ten: d.ten, meo: true, khung: d.khung.split(" ").map(Number), r: d.r, chu: d.chu, ve: () => DangChup.ve(ma) };
 
   const svg = (m) => `<svg viewBox="${m.khung.join(" ")}" aria-hidden="true">${m.ve()}${m.chu ? chu(m.chu[1], m.chu[2], m.chu[0], m.chu[3], m.chu[4]) : ""}</svg>`;
   // hình để vẽ vào canvas; chữ vẽ riêng vì phông của trang không vào được ảnh SVG
@@ -34,7 +32,7 @@ const PhuKien = (() => {
   function anh(ma) {
     if (!kho.has(ma)) {
       const m = MON[ma];
-      kho.set(ma, Chung.anhSvg(m.khung.join(" "), m.ve(), 640, m.meo ? `.mat-cuoi,.mat-ngu,.mieng-ha{opacity:0}${CO[ma.slice(4)]}` : ""));
+      kho.set(ma, Chung.anhSvg(m.khung.join(" "), m.ve(), 640));
     }
     return kho.get(ma);
   }

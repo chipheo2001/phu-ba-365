@@ -31,10 +31,10 @@ const Khoe = (() => {
   const soDong = (chu, font, rong, toiDa) => { const g = e("canvas").getContext("2d"); g.font = font; return viet(g, chu, 0, 0, rong, 1, toiDa); };
 
   const VE = {
-    // mèo đứng tạo dáng, chụp từ phòng thay đồ
+    // mèo tạo dáng, chụp từ phòng thay đồ: mỗi lần một dáng
     async meo() {
       const [cv, g] = await nen(), [, , w, h] = VeMeo.KHUNG.dung.split(" "), r = 1030 * w / h;
-      g.drawImage(await anhSvg(VeMeo.KHUNG.dung, VeMeo.dung(Meo.chon, "a", true), w * 2.7), (W - r) / 2, 60, r, 1030);
+      g.drawImage(await anhSvg(VeMeo.KHUNG.dung, DangChup.ve(DangChup.dungDai()), w * 2.7), (W - r) / 2, 60, r, 1030);
       g.fillStyle = "#4A2A17"; g.font = `800 92px ${TRON}`; g.fillText(Meo.ten || "Mèo của tôi", W / 2, 1210, W - 120);
       g.font = `700 40px ${TRON}`; g.fillText("Phú Bà 365", W / 2, 1282);
       return cv;
