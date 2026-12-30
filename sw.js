@@ -1,6 +1,6 @@
 // Nhận thông báo mỗi sáng, cất lời nhắn vào máy và cho mở khi mất mạng.
 importScripts("config.js", "so.js");
-const VO = "vo-24"; // đổi bất kỳ tệp nào cũng phải tăng số này, không thì điện thoại giữ mãi bản cũ
+const VO = "vo-25"; // đổi bất kỳ tệp nào cũng phải tăng số này, không thì điện thoại giữ mãi bản cũ
 const MEO = "meo"; // tên mèo người dùng đặt, để thông báo gọi đúng tên
 const TEP = ["./", "style.css", "them.css", "but.js", "hopbut.js", "nhatky.js", "chung.js", "so.js", "vemeo.js", "meo.js", "dongtac.js", "tudo.js", "phong.js", "khoe.js", "qua.js", "phieu.js", "que.js", "giau.js", "uoc.js", "dangchup.js", "phukien.js", "dai4.js", "chat.js", "tiem.js", "hopthu.js", "sinhnhat.js", "vang.js", "app.js", "config.js", "manifest.webmanifest", "icons/icon-192.png",
   "fonts/baloo-2-latin-wght-normal.woff2", "fonts/baloo-2-vietnamese-wght-normal.woff2",
@@ -62,7 +62,7 @@ function docTin(e) {
 const ngu = (ms, x) => new Promise((r) => setTimeout(r, ms, x));
 // Báo máy gửi là đã nhận tờ nào và thông báo có hiện được không. Gói tin mang sẵn mã máy, vì ở đây iPhone không phải lúc nào cũng cho hỏi đăng ký.
 async function baoNhan(thu, hien) {
-  const kq = await Promise.race([hien.then(() => "có hiện", (loi) => `không hiện: ${loi?.name}`), ngu(2500, "chưa rõ")]);
+  const kq = await Promise.race([hien.then(() => "có hiện", (loi) => `không hiện: ${loi?.name} ${loi?.message}`), ngu(2500, "chưa rõ")]);
   const dk = thu.may ? null : await Promise.race([self.registration.pushManager.getSubscription(), ngu(2000, null)]);
   await fetch(`${self.CAU_HINH.mayGui}/nhan`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ may: thu.may, endpoint: dk?.endpoint, ngay: thu.ngay, hien: kq }) });
 }
@@ -76,6 +76,7 @@ self.addEventListener("push", (e) => {
       icon: "icons/icon-192.png", lang: "vi",
       tag: thu?.ngay || thu?.the || (thu?.bao ? "bao" : "loi-nhan"), // cùng một ngày thì thay nhau, không hiện hai lần
       data: { ngay: thu?.ngay, mo: thu?.mo },
+      navigate: new URL(thu?.mo ? `./?mo=${thu.mo}` : "./", self.registration.scope).href, // iOS đòi có địa chỉ này khi gói tin là kiểu tự hiện, thiếu là báo TypeError
     });
     if (!thu?.bao || thu.mo) self.navigator.setAppBadge?.(1).catch(() => {});
     const cat = async () => {

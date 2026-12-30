@@ -236,7 +236,7 @@ async function manBat(reg, loi, coLich) {
   if (cu && !dungKhoa(cu)) await cu.unsubscribe(); // đăng ký từ máy gửi cũ
   bia(ten, "Mỗi sáng 8 giờ, mèo gửi bạn một tờ lịch có lời nhắn.");
   const o = the("input", "matkhau"), bao = the("p", "", loi || "");
-  o.placeholder = "Mật khẩu của mèo"; o.setAttribute("aria-label", "Mật khẩu của mèo"); o.value = nho.lay("mat-khau") || "";
+  o.placeholder = coLich ? "Gõ lại mật khẩu" : "Mật khẩu của mèo"; o.setAttribute("aria-label", "Mật khẩu của mèo"); o.value = coLich ? "" : nho.lay("mat-khau") || ""; // tự mở màn này là để đổi mật khẩu, đừng điền sẵn cái cũ
   o.maxLength = 60; o.autocomplete = "off"; o.autocapitalize = "none"; o.spellcheck = false; o.enterKeyHint = "go";
   const b = nut("Nhận lời nhắn mỗi sáng", async () => {
     if (!o.value.trim()) { bao.textContent = "Gõ mật khẩu của mèo trước đã."; o.focus(); return; }
