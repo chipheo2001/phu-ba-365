@@ -36,5 +36,13 @@ const Chung = (() => {
     a.href = url; a.download = tep.name; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
   }
-  return { $, e, nut, nho, anhSvg, tep, gui };
+  // tải thêm một màn khi cần tới, để lúc mở app khỏi phải đọc hết
+  const daTai = {};
+  const tai = (...ds) => Promise.all(ds.map((ten) => daTai[ten] ??= new Promise((r, loi) => {
+    const css = ten.endsWith(".css"), x = e(css ? "link" : "script");
+    if (css) { x.rel = "stylesheet"; x.href = ten; } else x.src = ten;
+    x.onload = () => r(); x.onerror = () => { delete daTai[ten]; x.remove(); loi(new Error(ten)); };
+    document.head.append(x);
+  })));
+  return { $, e, nut, nho, anhSvg, tep, gui, tai };
 })();

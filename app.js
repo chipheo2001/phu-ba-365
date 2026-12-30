@@ -37,7 +37,7 @@ function toNgay(thu) {
   return to;
 }
 
-const quenHet = () => { for (const k of ["da-boc", "cap-tiem", "dieu-uoc", "da-thuMo", "da-qua", "da-phieu", "da-que", "da-bi", "sn-2027-02-07"]) nho.xoa(k); };
+const quenHet = () => { for (const k of ["da-boc", "cap-tiem", "dieu-uoc", "da-thuMo", "da-qua", "da-phieu", "da-que", "da-bi", "sn-2027-02-07", "xu-but", "do-but", "but-phep"]) nho.xoa(k); };
 async function docThu() {
   const ds = await So.thu();
   // Máy thử: trước ngày đầu chỉ giữ tờ diễn tập, từ ngày đầu chỉ giữ tờ thật
@@ -91,7 +91,7 @@ async function hangDuoi() {
     b.innerHTML = html; b.append(the("span", "", so)); b.setAttribute("aria-label", ten);
     return b;
   };
-  if (thu.tong) hang.append(vat(HopThu.icon, `Hộp thư, ${thu.moi} lá chưa mở`, `${thu.moi} thư`, false, () => HopThu.mo(manLich)));
+  if (thu.tong) hang.append(vat(HopThu.icon, `Hộp thư, ${thu.moi} lá chưa mở`, `${thu.moi} thư`, HopThu.coMoi, () => HopThu.mo(manLich)));
   hang.append(nutThay());
   if (Tiem.xu) hang.append(vat(Tiem.icon, `Tiệm của Phú Bà, ${Tiem.xu} xu`, `${Tiem.xu} xu`, Tiem.lenDoi, () => Tiem.mo(manLich)));
   return hang;
@@ -135,7 +135,7 @@ async function manLich() {
   // Tờ trên cùng là tờ bóc gần nhất. Lỡ mấy hôm thì bóc lần lượt từng tờ, không mất câu nào.
   const daBoc = nho.lay("da-boc") || "", i = ds.filter((x) => x.ngay <= daBoc).length;
   const tren = i ? toNgay(ds[i - 1]) : toBia();
-  Tiem.capNhat(i ? ds[i - 1].so : 0, i);
+  Tiem.capNhat(i ? ds[i - 1].so : 0, i + (i ? Number(nho.lay("xu-but") || 0) : 0));
   Kho.ngay = i ? ds[i - 1].ngay : "";
   Meo.tam(laSinhNhat(ds[i - 1]) ? { mu: "sinhnhat" } : null);
   // Vừa bóc tờ sinh nhật (kể cả khi đang bóc bù) thì mở màn thổi nến, đến khi thổi xong mới thôi
@@ -262,6 +262,7 @@ async function manBat(reg, loi, coLich) {
     Meo.thuong();
     await manLich();
     if (doiThu) duoi.prepend(the("p", "", `Khóa máy đi, khoảng ${doiThu} giây nữa mèo gọi.`));
+    setTimeout(() => { chamCuoi = 0; chamMay(reg); }, doiThu ? (doiThu + 6) * 1000 : 0); // lấy tờ còn thiếu và hộp thư của vai này
   });
   o.onkeydown = (e) => { if (e.key === "Enter") { o.blur(); b.click(); } };
   duoi.replaceChildren(o, b, bao, ...(coLich ? [nut("Về lịch", manLich, "nhe")] : []));
@@ -281,8 +282,8 @@ async function chamMay(reg) {
     if (kq.biet) {
       const thieu = kq.to ?? [];
       if (thieu.length) await So.cat(thieu);
-      const themThu = await catHop(kq.thuMo);
-      if ((themThu || thieu.length) && !ban() && !chong.querySelector(".roi,.keo")) { await manLich(); if (thieu.length) henGiau(true); }
+      const themThu = await catHop(kq.thuMo), tinBut = HopThu.nhanTin(kq.vai, kq.but);
+      if ((themThu || tinBut || thieu.length) && !ban() && !chong.querySelector(".roi,.keo")) { await manLich(); if (thieu.length) henGiau(true); }
       return;
     }
     const mk = nho.lay("mat-khau");
@@ -300,12 +301,26 @@ async function batDau() {
     return duoi.replaceChildren();
   }
   const reg = await navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }); // không đợi cài xong, để lần đầu cũng vẽ được ngay
-  navigator.serviceWorker.onmessage = (e) => { if (e.data !== "co-thu-moi") return; So.quen(); if (!ban()) manLich(); };
+  navigator.serviceWorker.onmessage = (e) => { if (e.data?.mo) return e.data.bam ? moThang(e.data.mo) : coTinBut(); if (e.data !== "co-thu-moi") return; So.quen(); if (!ban()) manLich(); };
   const dk = await reg.pushManager.getSubscription();
   if (!dk || nho.lay("da-gui") !== dk.endpoint) manBat(reg);
-  else { await manLich(); chamMay(reg); }
+  else {
+    await manLich();
+    const mo = new URLSearchParams(location.search).get("mo");
+    if (mo) { history.replaceState(null, "", location.pathname); moThang(mo); } else chamMay(reg);
+  }
   Giau.canh(manLich, ban);
   henGiau(true);
+}
+// ---------- thư gửi Bụt: thông báo tới hoặc bấm vào thông báo ----------
+HopThu.noi(async (duong, x) => {
+  try { const dk = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); return dk ? await goiMay(duong, { ...x, endpoint: dk.endpoint }) : { ma: 403 }; } catch { return { ma: 0 }; }
+});
+async function coTinBut() { chamCuoi = 0; await chamMay(await navigator.serviceWorker.ready); if (!ban() && HopThu.coMoi) Meo.noi("Có thư kìa!"); }
+async function moThang(mo) {
+  if (mo !== "but" || Vang.nay()) return;
+  chamCuoi = 0; await chamMay(await navigator.serviceWorker.ready).catch(() => {});
+  if (nho.doc("but-tin", null)) (HopThu.coMoiTang ? HopThu.moHop : HopThu.moBut)(manLich);
 }
 // Vài lời nhắn giấu lòi ra lúc mở app. Còn tờ chưa bóc thì đợi bóc xong mới tính, nhớ lại là đã vắng mấy tờ.
 let henMo, voNhieu = 0, daTinh = false;

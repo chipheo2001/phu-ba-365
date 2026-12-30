@@ -7,12 +7,14 @@ const TuDo = (() => {
   const KHUNG = { long: "36 4 228 190", ao: "28 158 252 200", mu: "36 -44 228 190", kinh: "44 62 212 118", co: "76 130 148 122", khuyen: "176 20 92 82", mat: "72 92 156 62" };
   let loai = "long", xong, mo = false, dem = 0;
 
+  // món bụt ban thì phải nhận rồi mới có; áo của bụt thì không ai mặc được
+  const coDo = ([ma, mon]) => !mon.an && (!mon.khoa || Chung.nho.doc("do-but", []).includes(ma));
   const khen = () => KHEN[dem++ % KHEN.length];
   const danhMuc = () => VeMeo.LOAI.find((l) => l[0] === loai);
 
   function veKe(giuCuon) {
     const ke = hop.querySelector(".ke"), cu = ke.scrollTop, [k, , D] = danhMuc();
-    ke.replaceChildren(...Object.entries(D).map(([ma, mon], i) => {
+    ke.replaceChildren(...Object.entries(D).filter(coDo).map(([ma, mon], i) => {
       const o = e("button", "o"), c = { ...Meo.chon, [k]: ma };
       if (k !== "mu" && k !== "long") c.mu = "khong";
       if (k === "mat") c.kinh = "khong";
@@ -40,7 +42,7 @@ const TuDo = (() => {
   function ngauNhien() {
     const moi = {};
     for (const [k, , D] of VeMeo.LOAI) {
-      const ds = Object.keys(D).filter((m) => m !== "khong");
+      const ds = Object.entries(D).filter(coDo).map(([m]) => m).filter((m) => m !== "khong");
       moi[k] = D.khong && Math.random() < (k === "ao" ? .08 : .35) ? "khong" : ds[Math.floor(Math.random() * ds.length)];
     }
     Meo.mac(moi, khen());

@@ -108,6 +108,7 @@ button.vat:active{transform:scale(.93);box-shadow:none}
 .vat svg{display:block;width:50px;height:50px;margin:0 auto 1px}
 @media (max-width:350px){.hang{gap:6px}button.vat{width:54px}.hang>button:not(.vat){font-size:18px;padding-inline:4px}.cau{font-size:15px}}
 .vat.cham::after{content:"";position:absolute;top:0;right:4px;width:14px;height:14px;border-radius:50%;background:var(--do);border:2.5px solid #fff}
+.la.comoi{position:relative}.la.comoi::after{content:"";position:absolute;top:10px;right:10px;width:14px;height:14px;border-radius:50%;background:var(--do)}
 .vat.cham svg{animation:lung 1.6s ease-in-out infinite}
 
 /* ---------- phòng phụ: tiệm, hộp thư, sinh nhật ---------- */

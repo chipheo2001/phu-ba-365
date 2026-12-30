@@ -1,8 +1,8 @@
 // Nhận thông báo mỗi sáng, cất lời nhắn vào máy và cho mở khi mất mạng.
 importScripts("config.js", "so.js");
-const VO = "vo-23"; // đổi bất kỳ tệp nào cũng phải tăng số này, không thì điện thoại giữ mãi bản cũ
+const VO = "vo-24"; // đổi bất kỳ tệp nào cũng phải tăng số này, không thì điện thoại giữ mãi bản cũ
 const MEO = "meo"; // tên mèo người dùng đặt, để thông báo gọi đúng tên
-const TEP = ["./", "style.css", "chung.js", "so.js", "vemeo.js", "meo.js", "dongtac.js", "tudo.js", "phong.js", "khoe.js", "qua.js", "phieu.js", "que.js", "giau.js", "uoc.js", "dangchup.js", "phukien.js", "dai4.js", "chat.js", "tiem.js", "hopthu.js", "sinhnhat.js", "vang.js", "app.js", "config.js", "manifest.webmanifest", "icons/icon-192.png",
+const TEP = ["./", "style.css", "them.css", "but.js", "hopbut.js", "nhatky.js", "chung.js", "so.js", "vemeo.js", "meo.js", "dongtac.js", "tudo.js", "phong.js", "khoe.js", "qua.js", "phieu.js", "que.js", "giau.js", "uoc.js", "dangchup.js", "phukien.js", "dai4.js", "chat.js", "tiem.js", "hopthu.js", "sinhnhat.js", "vang.js", "app.js", "config.js", "manifest.webmanifest", "icons/icon-192.png",
   "fonts/baloo-2-latin-wght-normal.woff2", "fonts/baloo-2-vietnamese-wght-normal.woff2",
   "fonts/be-vietnam-pro-latin-500-normal.woff2", "fonts/be-vietnam-pro-vietnamese-500-normal.woff2"];
 
@@ -12,7 +12,7 @@ self.addEventListener("install", (e) => {
 
 self.addEventListener("activate", (e) => {
   e.waitUntil((async () => {
-    const cu = (await caches.keys()).filter((ten) => ![VO, MEO, "so", "thu", "kem"].includes(ten));
+    const cu = (await caches.keys()).filter((ten) => ten.startsWith("vo-") && ten !== VO);
     for (const ten of cu) await caches.delete(ten);
     await self.clients.claim();
     // vừa thay bản cũ: trang đang mở tự nạp lại (không await, vì lần nạp đó phải đợi bước này xong)
@@ -71,16 +71,16 @@ async function baoNhan(thu, hien) {
 self.addEventListener("push", (e) => {
   e.waitUntil((async () => {
     const thu = docTin(e), ten = await Promise.race([tenMeo(), ngu(600, "Mèo")]); // không đọc được tin thì vẫn phải hiện thông báo
-    const hien = self.registration.showNotification(thu?.bao ? `${ten} nhắn nè` : `${ten} có tờ mới nè!`, {
+    const hien = self.registration.showNotification(thu?.tieuDe ? thu.tieuDe : thu?.bao ? `${ten} nhắn nè` : `${ten} có tờ mới nè!`, {
       body: thu?.bao ? thu.bao : thu?.dip ? `Hôm nay đặc biệt nha: ${thu.dip}.` : GOI[(thu?.so || 0) % GOI.length],
       icon: "icons/icon-192.png", lang: "vi",
-      tag: thu?.ngay || (thu?.bao ? "bao" : "loi-nhan"), // cùng một ngày thì thay nhau, không hiện hai lần
-      data: { ngay: thu?.ngay },
+      tag: thu?.ngay || thu?.the || (thu?.bao ? "bao" : "loi-nhan"), // cùng một ngày thì thay nhau, không hiện hai lần
+      data: { ngay: thu?.ngay, mo: thu?.mo },
     });
-    if (!thu?.bao) self.navigator.setAppBadge?.(1).catch(() => {});
+    if (!thu?.bao || thu.mo) self.navigator.setAppBadge?.(1).catch(() => {});
     const cat = async () => {
       if (thu?.ngay) await self.So.cat([thu]);
-      for (const cua of await self.clients.matchAll({ type: "window" })) cua.postMessage("co-thu-moi");
+      for (const cua of await self.clients.matchAll({ type: "window" })) cua.postMessage(thu?.mo ? { mo: thu.mo } : "co-thu-moi");
     };
     await Promise.allSettled([hien, cat(), thu?.ngay ? baoNhan(thu, hien) : null]);
   })());
@@ -90,7 +90,8 @@ self.addEventListener("notificationclick", (e) => {
   e.notification.close();
   e.waitUntil((async () => {
     const [cua] = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-    if (cua) return cua.focus();
-    return self.clients.openWindow("./");
+    const mo = e.notification.data?.mo;
+    if (cua) { if (mo) cua.postMessage({ mo, bam: true }); return cua.focus(); }
+    return self.clients.openWindow(mo ? `./?mo=${mo}` : "./");
   })());
 });
