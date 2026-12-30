@@ -34,14 +34,8 @@ const OngBut = (() => {
     const kq = await goi("/but/doc", {});
     if (!h) return;
     la = kq.la ?? [];
-    if (!nho.lay("but-hieu")) return gioiThieu();
     const xem = Number(nho.lay("but-xem") || 0), moi = la.filter((x) => x.ben === "but" && x.id > xem).at(-1);
     if (moi) doc(moi, true); else viet(kq.ma === 200 ? "" : kq.ma === 0 ? "Đang mất mạng. Con cứ viết, có mạng rồi gửi." : "");
-  }
-  function gioiThieu() {
-    const g = e("article", "giaynho"), ds = ["Bụt Mèo là hình của mèo. Người đọc thư và trả lời con là người tặng lịch này, người thật chứ không phải máy.", "Có lúc bụt hỏi thêm AI để tìm lời, nhưng câu gửi cho con là do người thật viết.", "Thư giữ tới hết năm lịch rồi xóa."];
-    for (const x of ds) g.append(e("p", "", x));
-    dat(dung("cuoi", true), e("h2", "", "Bụt nói thật với con nè"), g, nut("Dạ, con hiểu", () => { nho.ghi("but-hieu", "1"); const moi = la.filter((x) => x.ben === "but").at(-1); moi ? doc(moi, true) : viet(); }), veHop());
   }
 
   // ---------- viết ----------
@@ -71,11 +65,11 @@ const OngBut = (() => {
       kq.gap ? nang() : guiRoi(vi || "khac");
     });
     const coThu = la.length > 0;
-    dat(dung("tron", true), noi("Vì sao con khóc?"), chon, o, bao, gui, e("p", "nho", "Bụt trả lời trong ngày. Chuyện gấp thì con gọi thẳng cho người tặng lịch."), hanXoa(), coThu ? nut(`Thư cũ (${la.length})`, () => thuCu(), "nhe") : null, veHop());
+    dat(dung("tron", true), noi("Vì sao con khóc?"), chon, o, bao, gui, e("p", "nho", "Thư được giữ kín, chỉ một người thật đọc và trả lời con."), hanXoa(), coThu ? nut(`Thư cũ (${la.length})`, () => thuCu(), "nhe") : null, veHop());
   }
   function guiRoi(vi) {
     h.classList.add("vui"); setTimeout(() => h?.classList.remove("vui"), 2400);
-    dat(dung("cuoi"), noi(VI[vi][1]), e("p", "nho", "Bụt trả lời trong ngày. Có thư là mèo gọi con liền."), nut("Dạ, con cảm ơn bụt", () => Phong.dong()), nut("Con thưa thêm", () => viet(), "nhe"));
+    dat(dung("cuoi"), noi(VI[vi][1]), nut("Dạ, con cảm ơn bụt", () => Phong.dong()), nut("Con thưa thêm", () => viet(), "nhe"));
   }
   // Thư nặng nề: bỏ giọng đùa, nhắc gọi người thật
   function nang() {

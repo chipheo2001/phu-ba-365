@@ -24,7 +24,7 @@ const HopThu = (() => {
     if (tin) muc(HINH.but, "Thư gửi Bụt", moiCon(tin), () => moBut(quay));
     muc(HINH.nk, "Nhật ký", false, () => moNhatKy(quay));
     if (tin?.vai === "tang") muc(HINH.hop, "Hộp của bụt", moiTang(tin), () => moHop(quay));
-    h.replaceChildren(e("h2", "", "Hộp thư"), voiMeo, e("p", "nho", moi.length ? "Chọn lá đúng lúc này.\nMỗi lá chỉ mở được một lần." : "Bạn đã đọc hết thư trong hộp."), luoi, ...(them.children.length ? [e("h2", "muc", "Đồ của bạn"), them] : []), ...(mach ? [e("p", "nho", mach)] : []), day);
+    h.replaceChildren(e("h2", "", "Hộp thư"), voiMeo, e("p", "nho", moi.length ? "Mỗi lá chỉ mở được một lần." : ""), luoi, ...(them.children.length ? [e("h2", "muc", "Đồ của bạn"), them] : []), ...(mach ? [e("p", "nho", mach)] : []), day);
   }
   // ---------- thư gửi Bụt, nhật ký, hộp của bụt: tải khi mở ----------
   let goiMay = async () => ({ ma: 0 });

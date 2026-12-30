@@ -17,11 +17,11 @@ const Uoc = (() => {
       Chung.nho.ghi("dieu-uoc", JSON.stringify({ chu, mo: false }));
       navigator.storage?.persist?.().catch(() => {});
       hinh.className = "canh"; hinh.innerHTML = Phong.om(hu(true, true)); h.classList.add("vui");
-      h.replaceChildren(hinh, e("h2", "", "Mèo giữ rồi nha"), e("p", "", "Không ai mở ra coi được, kể cả bạn. Bóc xong tờ lịch cuối cùng, 05/02/2028, mèo trả lại."), nut("Về lịch", Phong.dong));
+      h.replaceChildren(hinh, e("h2", "", "Mèo giữ rồi nha"), e("p", "", "Bóc xong tờ cuối, 05/02/2028, mèo trả lại."), nut("Về lịch", Phong.dong));
       Phong.phaoGiay(h, 50);
       xong();
     });
-    h.className = "phong uoc"; h.replaceChildren(hinh, e("h2", "", "Viết điều ước ra đây"), e("p", "nho", "Chỉ nằm trong máy bạn. Đưa mèo rồi là không sửa, không xem lại được cho tới hết năm."), o1, dua, nut("Ước thầm thôi", () => { xong(); Phong.dong(); }, "nhe"));
+    h.className = "phong uoc"; h.replaceChildren(hinh, e("h2", "", "Viết điều ước ra đây"), e("p", "nho", "Chỉ lưu trên máy bạn. Hết năm mèo mới trả lại."), o1, dua, nut("Ước thầm thôi", () => { xong(); Phong.dong(); }, "nhe"));
   }
   function tra(xong) {
     const x = lay(); if (!x) return;

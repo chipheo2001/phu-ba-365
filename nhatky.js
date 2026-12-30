@@ -23,12 +23,7 @@ const NhatKy = (() => {
     try { so = await doc(); } catch { h?.append(e("h2", "", "Nhật ký"), e("p", "", "Chưa mở được cuốn nhật ký. Tắt app mở lại thử, đừng xóa app nha."), day(nut("Quay lại", Phong.dong))); return; }
     if (!h) return;
     const d = new Date(); thang = new Date(d.getFullYear(), d.getMonth(), 1);
-    if (!nho.lay("nk-hieu")) gioiThieu(); else cuon();
-  }
-  function gioiThieu() {
-    const g = e("article", "giaynho");
-    for (const x of ["Nhật ký chỉ nằm trong điện thoại này. Không ai khác đọc được, kể cả người tặng lịch.", "Đổi lại, xóa app hay mất máy là mất nhật ký. Lâu lâu nhớ lưu ra tệp giúp mèo.", "Ai cầm điện thoại đã mở khóa của bạn thì vẫn xem được."]) g.append(e("p", "", x));
-    h.replaceChildren(e("h2", "", "Mèo giữ nhật ký cho bạn"), g, day(nut("Mèo giữ đi", () => { nho.ghi("nk-hieu", "1"); cuon(); })));
+    cuon();
   }
 
   // ---------- cuốn nhật ký theo tháng ----------
@@ -46,7 +41,7 @@ const NhatKy = (() => {
       if (x?.mat) b.append(hinhMat(x.mat)); b.append(e("i", "", String(i))); luoi.append(b);
     }
     const lauRoi = dem >= 5 && Date.now() - Number(nho.lay("nk-luu") || so.tu || 0) > 30 * 864e5;
-    h.replaceChildren(dau, luoi, e("p", lauRoi ? "nho nhac" : "nho", lauRoi ? "Hơn một tháng chưa lưu bản sao rồi. Lưu ra tệp cho chắc nha." : dem ? `Đã viết ${dem} trang.` : "Chưa có trang nào. Hôm nay thế nào?"),
+    h.replaceChildren(dau, luoi, e("p", lauRoi ? "nho nhac" : "nho", lauRoi ? "Hơn một tháng chưa lưu bản sao rồi. Lưu ra tệp cho chắc nha." : "Nhật ký chỉ lưu trên máy bạn. Xóa app là mất."),
       nut("Lưu nhật ký ra tệp", luu, "nhe"), nut("Nạp lại từ tệp đã lưu", nap, "nhe"), day(nut(so.trang[nay] ? "Viết tiếp hôm nay" : "Viết hôm nay", () => trang(nay)), nut("Quay lại", Phong.dong, "nhe")));
     if (!dem) h.querySelectorAll(".nhe")[0].hidden = true;
     h.scrollTo(0, 0);
@@ -54,7 +49,7 @@ const NhatKy = (() => {
 
   // ---------- một trang ----------
   function trang(ma) {
-    const [y, m, d] = ma.split("-").map(Number), cu = so.trang[ma] ?? { chu: "" }, o = e("textarea"), hang = e("div", "hangmat"), tt = e("p", "nho", cu.chu || cu.mat ? "Mèo đang giữ trang này." : "Viết tới đâu mèo cất tới đó."); tt.setAttribute("role", "status");
+    const [y, m, d] = ma.split("-").map(Number), cu = so.trang[ma] ?? { chu: "" }, o = e("textarea"), hang = e("div", "hangmat"), tt = e("p", "nho", ""); tt.setAttribute("role", "status");
     let mat = cu.mat || null, hen;
     o.value = cu.chu; o.rows = 9; o.maxLength = 5000; o.placeholder = "Hôm nay…"; o.setAttribute("aria-label", "Trang nhật ký");
     const cat = async () => {

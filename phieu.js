@@ -6,12 +6,12 @@ const Phieu = (() => {
     const h = Phong.mo("cao", "Phiếu cào", xong), ve = e("div", "ve"), trong = e("div", "trong");
     trong.append(e("span", "", "Phiếu đổi quà"), e("strong", "", x.chu), e("span", "", "Phú Bà 365"));
     ve.append(trong);
-    const tua = e("h2", "", daCao ? "Phiếu của bạn" : "Có phiếu cào nè"), phu = e("p", "", daCao ? "Chụp phiếu gửi cho người tặng để đổi." : "Lấy ngón tay cào lớp bạc đi.");
+    const tua = e("h2", "", daCao ? "Phiếu của bạn" : "Có phiếu cào nè"), phu = e("p", "", daCao ? "" : "Lấy ngón tay cào lớp bạc đi.");
     h.append(tua, Phong.lo(ve), phu);
     if (daCao) h.classList.add("vui");
     const lo = () => {
       Kho.danh("phieu", x);
-      tua.textContent = "Trúng rồi!"; phu.textContent = "Chụp phiếu gửi cho người tặng để đổi. Chưa đổi liền thì phiếu nằm trong hộp thư.";
+      tua.textContent = "Trúng rồi!"; phu.textContent = "";
     };
     const gui = Khoe.nut("Chụp phiếu gửi để đổi", "phieu", x);
     const cat = nut(daCao ? "Quay lại" : "Để dành", () => (daCao ? xong() : Phong.dong()), "nhe");

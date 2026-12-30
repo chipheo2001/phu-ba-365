@@ -128,6 +128,7 @@ body.cophong{overflow:hidden}body.cophong main{visibility:hidden}body.cophong ma
 @keyframes lodau{from{transform:translateY(62%)}}
 @keyframes lotay{from{opacity:0;transform:translateY(14px)}}
 .phong h2{font:800 26px/1.15 var(--tron);margin:0;text-wrap:balance}.phong p{margin:0;text-wrap:balance;white-space:pre-line}.phong .nho{font-size:16px}
+.phong p:empty{display:none}
 .phong>button.nhe{width:auto}
 .phong .canh{position:relative;cursor:pointer}
 .phong .canh svg{--ria:calc(env(safe-area-inset-top) + env(safe-area-inset-bottom));display:block;width:100%;max-height:calc(100dvh - 294px - var(--ria));overflow:visible;outline:0}

@@ -198,7 +198,7 @@ const Dai4 = (() => {
       return chonAnh(h, loi?.name === "NotAllowedError" ? "Camera đang bị chặn. Bật lại trong Cài đặt, hoặc chọn 4 ảnh có sẵn, mèo sẽ chen vô từng tấm." : "Chọn 4 ảnh có sẵn, mèo sẽ chen vô từng tấm.");
     }
     if (!h.isConnected) return tat();
-    const v = e("video"), khung = e("div", "ngam"), con = e("div", "vach"), dem = e("div", "dem3"), cho = e("div", "mondan2"), phu = e("p", "", "Bốn tấm liên tiếp, mỗi tấm đếm ngược ba giây. Chụp xong mới trang trí.");
+    const v = e("video"), khung = e("div", "ngam"), con = e("div", "vach"), dem = e("div", "dem3"), cho = e("div", "mondan2"), phu = e("p", "", "Bốn tấm liên tiếp, mỗi tấm đếm ngược ba giây.");
     v.muted = true; v.playsInline = true; v.autoplay = true; v.setAttribute("playsinline", ""); v.srcObject = luong;
     const dang = DangChup.bon(); // bốn dáng cho lượt này, lần chụp sau lại khác
     const ve = (i) => { const d = dang[i], m = PhuKien.MON[d.ma]; cho.innerHTML = PhuKien.svg(m); cho.style.cssText = `left:${d.x * 100}%;top:${d.y * 100}%;width:${d.r * 100}%;aspect-ratio:${m.khung[2]}/${m.khung[3]};transform:translate(-50%,-50%) rotate(${d.g}deg)`; };
@@ -227,7 +227,7 @@ const Dai4 = (() => {
     hai.innerHTML = `<div class="mau4">${"<i></i>".repeat(4)}</div>`; hai.append(e("span", "", "Tôi với mèo, 4 tấm"));
     mot.onclick = () => chup(mot.querySelector("span")); hai.onclick = () => batDau(h);
     hang.append(mot, hai);
-    h.append(e("h2", "", "Chụp kiểu nào?"), hang, e("p", "nho", "Ảnh chỉ nằm trong máy bạn."), nut("Quay lại", Phong.dong, "nhe"));
+    h.append(e("h2", "", "Chụp kiểu nào?"), hang, e("p", "nho", "Ảnh chỉ lưu trên máy bạn."), nut("Quay lại", Phong.dong, "nhe"));
   }
   return { mo };
 })();
