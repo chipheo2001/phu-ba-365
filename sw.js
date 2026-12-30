@@ -1,6 +1,6 @@
 // Nhận thông báo mỗi sáng, cất lời nhắn vào máy và cho mở khi mất mạng.
 importScripts("config.js", "cat.js");
-const VO = "vo-20"; // tăng số này mỗi khi đổi giao diện
+const VO = "vo-21"; // tăng số này mỗi khi đổi giao diện
 const THU = "thu";
 const MEO = "meo"; // tên mèo người dùng đặt, để thông báo gọi đúng tên
 const KEM = "kem"; // thư, quà, phiếu cào, quẻ, lời nhắn giấu đến kèm tờ lịch
@@ -78,7 +78,7 @@ self.addEventListener("push", (e) => {
     const thu = docTin(e); // không đọc được thì vẫn phải hiện thông báo
     const hien = self.registration.showNotification(thu?.bao ? `${await tenMeo()} nhắn nè` : `${await tenMeo()} có tờ mới nè!`, {
       body: thu?.bao ? thu.bao : thu?.dip ? `Hôm nay đặc biệt nha: ${thu.dip}.` : GOI[(thu?.so || 0) % GOI.length],
-      icon: "icons/icon-192.png",
+      icon: "icons/icon-192.png", lang: "vi",
       tag: thu?.ngay || (thu?.bao ? "bao" : "loi-nhan"), // cùng một ngày thì thay nhau, không hiện hai lần
       data: { ngay: thu?.ngay },
     });
