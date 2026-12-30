@@ -33,9 +33,9 @@ const HopThu = (() => {
     try { await Chung.tai("them.css", ...tep); } catch { const h = Phong.mo("hopthu", "Chưa mở được", xong); h.append(e("h2", "", "Chưa mở được"), e("p", "", "Kiểm tra mạng rồi thử lại nha."), nut("Quay lại", Phong.dong)); return; }
     viec();
   }
-  const moBut = (xong) => moThem(["but.js"], () => OngBut.mo(goiMay, xong), xong);
-  const moHop = (xong) => moThem(["but.js", "hopbut.js"], () => HopBut.mo(goiMay, xong), xong);
-  const moNhatKy = (xong) => moThem(["but.js", "nhatky.js"], () => NhatKy.mo(xong, nho.doc("but-tin", null) ? (chu) => { OngBut.nhapSan(chu); moBut(xong); } : null), xong);
+  const moBut = (xong) => moThem(["anhbut.js", "but.js"], () => OngBut.mo(goiMay, xong), xong);
+  const moHop = (xong) => moThem(["anhbut.js", "but.js", "hopbut.js"], () => HopBut.mo(goiMay, xong), xong);
+  const moNhatKy = (xong) => moThem(["anhbut.js", "but.js", "nhatky.js"], () => NhatKy.mo(xong, nho.doc("but-tin", null) ? (chu) => { OngBut.nhapSan(chu); moBut(xong); } : null), xong);
   const HINH = {
     but: '<svg viewBox="0 0 80 62" aria-hidden="true"><path d="M20 22L18 4L34 12M60 22L62 4L46 12" fill="#FBAE45" stroke="#FBAE45" stroke-width="4" stroke-linejoin="round"/><ellipse cx="40" cy="28" rx="27" ry="21" fill="#FBAE45"/><path d="M30 25v3M50 25v3" stroke="#3E2012" stroke-width="5" stroke-linecap="round"/><path d="M22 32Q31 28 40 33Q49 28 58 32Q58 48 40 61Q22 48 22 32Z" fill="#fff" stroke="#DCE3EA" stroke-width="1.500"/><circle cx="40" cy="32" r="2.600" fill="#E8655A"/></svg>',
     nk: '<svg viewBox="0 0 80 62" aria-hidden="true"><rect x="15" y="4" width="52" height="54" rx="7" fill="#5AA9D6"/><rect x="21" y="4" width="46" height="54" rx="6" fill="#FFF6DC"/><rect x="15" y="4" width="10" height="54" rx="5" fill="#3E87B4"/><path d="M33 36h26M33 45h18" stroke="#D9CFC6" stroke-width="3.500" stroke-linecap="round"/><ellipse cx="46" cy="24" rx="5" ry="4.200" fill="#E08324"/><circle cx="38.500" cy="18" r="2.300" fill="#E08324"/><circle cx="43.500" cy="14.500" r="2.400" fill="#E08324"/><circle cx="49" cy="14.500" r="2.400" fill="#E08324"/><circle cx="53.700" cy="18" r="2.300" fill="#E08324"/></svg>',

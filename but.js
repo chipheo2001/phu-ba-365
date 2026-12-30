@@ -10,7 +10,7 @@ const OngBut = (() => {
     khac: ["Chuyện khác", "Con nín đi, để bụt về nghĩ cách."],
   };
   const DO = { quaithao: ["mu", "Nón quai thao"], sen: ["mu", "Hoa sen cài tóc"], tuthan: ["ao", "Áo tứ thân"] };
-  const LOI = { 0: "Mất mạng rồi. Chữ của con vẫn còn đây, lát con gửi lại nha.", 429: "Hôm nay con gửi nhiều thư quá, bụt đọc không kịp. Mai con viết tiếp nha.", 423: "Hôm nay mèo đi vắng, bụt cũng đi tìm mèo rồi. Mai con quay lại.", 410: "Hết năm rồi con. Bụt chỉ giữ thư cũ cho con đọc lại thôi." };
+  const LOI = { 0: "Mất mạng rồi. Thư của con vẫn còn đây, lát con gửi lại nha.", 507: "Kho ảnh của bụt đầy rồi. Con bỏ ảnh ra rồi gửi chữ nha.", 429: "Hôm nay con gửi nhiều thư quá, bụt đọc không kịp. Mai con viết tiếp nha.", 423: "Hôm nay mèo đi vắng, bụt cũng đi tìm mèo rồi. Mai con quay lại.", 410: "Hết năm rồi con. Bụt chỉ giữ thư cũ cho con đọc lại thôi." };
   let h = null, goi, xong, la = [];
 
   // ---------- hình bụt: chính con mèo đang nuôi, thêm râu, áo thụng, gậy trúc ----------
@@ -43,8 +43,9 @@ const OngBut = (() => {
     const nhap = nho.doc("but-nhap", {});
     let vi = nhap.vi || null;
     const chon = e("div", "chonvi"), o = e("textarea"), bao = e("p", "nho", loi || ""); bao.setAttribute("role", "status");
-    o.rows = 4; o.maxLength = 3000; o.placeholder = "Dạ thưa bụt…"; o.value = nhap.chu || ""; o.setAttribute("aria-label", "Thư gửi Bụt");
+    o.rows = 3; o.maxLength = 3000; o.placeholder = "Dạ thưa bụt…"; o.value = nhap.chu || ""; o.setAttribute("aria-label", "Thư gửi Bụt");
     const cat = () => nho.ghi("but-nhap", JSON.stringify({ vi, chu: o.value }));
+    const anh = AnhBut.khung("con", o, bao, cat);
     o.oninput = cat;
     for (const [ma, [chu]] of Object.entries(VI)) {
       const b = nut(chu, () => { vi = vi === ma ? null : ma; for (const x of chon.children) x.setAttribute("aria-pressed", x === b && vi === ma); cat(); }, "vi");
@@ -52,20 +53,20 @@ const OngBut = (() => {
     }
     const gui = nut("Thưa bụt", async () => {
       const chu = o.value.trim();
-      if (!chu && (!vi || vi === "khac")) { bao.textContent = "Con chọn một chuyện, hoặc viết cho bụt vài chữ đã."; return; }
+      if (!chu && !anh.du && (!vi || vi === "khac")) { bao.textContent = "Con chọn một chuyện, viết vài chữ hoặc kèm một ảnh đã."; return; }
       const ma = nho.doc("but-nhap", {}).ma || (crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`); // gửi lại vẫn cùng một mã nên không thành hai lá
       nho.ghi("but-nhap", JSON.stringify({ vi, chu: o.value, ma }));
       gui.disabled = true; gui.textContent = "Bụt đang cầm thư…"; bao.textContent = "";
-      const kq = await goi("/but/gui", { ma, vi: vi || "khac", chu });
-      if (kq.ma === 200) nho.xoa("but-nhap");
+      const kq = await goi("/but/gui", { ma, vi: vi || "khac", chu, ...(anh.du && { anh: anh.du }) });
+      if (kq.ma === 200) { nho.xoa("but-nhap"); anh.xong(kq.id); }
       if (!h) return;
       gui.disabled = false; gui.textContent = "Thưa bụt";
       if (kq.ma !== 200) { bao.textContent = LOI[kq.ma] || LOI[0]; return; }
-      la.unshift({ id: kq.id, ben: "con", vi: vi || "khac", chu, luc: Date.now() });
+      la.unshift({ id: kq.id, ben: "con", vi: vi || "khac", chu, anh: anh.du ? 1 : 0, luc: Date.now() });
       kq.gap ? nang() : guiRoi(vi || "khac");
     });
     const coThu = la.length > 0;
-    dat(dung("tron", true), noi("Vì sao con khóc?"), chon, o, bao, gui, e("p", "nho", "Thư được giữ kín, chỉ một người thật đọc và trả lời con."), hanXoa(), coThu ? nut(`Thư cũ (${la.length})`, () => thuCu(), "nhe") : null, veHop());
+    dat(dung("tron", true), noi("Vì sao con khóc?"), chon, anh.v, bao, gui, e("p", "nho", "Thư và ảnh được giữ kín, chỉ một người thật xem và trả lời con."), hanXoa(), coThu ? nut(`Thư cũ (${la.length})`, () => thuCu(), "nhe") : null, veHop());
   }
   function guiRoi(vi) {
     h.classList.add("vui"); setTimeout(() => h?.classList.remove("vui"), 2400);
@@ -92,8 +93,9 @@ const OngBut = (() => {
   function doc(x, moi) {
     if (moi) nho.ghi("but-xem", x.id);
     const goc = la.find((y) => y.id === x.tra), g = e("article", "lathu");
-    if (goc) g.append(e("p", "thua", `Con thưa: ${[goc.vi && goc.vi !== "khac" ? VI[goc.vi]?.[0] : "", goc.chu].filter(Boolean).join(". ")}`));
+    if (goc) g.append(e("p", "thua", `Con thưa: ${[goc.vi && goc.vi !== "khac" ? VI[goc.vi]?.[0] : "", goc.chu, goc.anh ? "(có kèm ảnh)" : ""].filter(Boolean).join(". ").replace(/([.!?…])\. /g, "$1 ")}`));
     for (const d of x.chu.split("\n").filter((s) => s.trim())) g.append(e("p", "", d));
+    if (x.anh) g.append(AnhBut.xem(goi, x, { luu: true }));
     g.append(e("p", "ky", "Bụt"));
     const phep = x.phep && !daNhan(x) ? nut(`Nhận phép: ${tenPhep(x.phep)}`, async () => {
       phep.disabled = true;
@@ -106,13 +108,13 @@ const OngBut = (() => {
     const ds = e("div", "dsthu");
     for (const x of la) {
       const b = nut("", () => (x.ben === "but" ? doc(x) : docCon(x)), `dong ${x.ben}`);
-      b.append(e("b", "", x.ben === "but" ? "Bụt" : "Con"), e("span", "", x.chu || VI[x.vi]?.[0] || ""), e("i", "", `${ngay(x.luc)}${x.phep && !daNhan(x) ? " · còn phép chưa nhận" : ""}`)); ds.append(b);
+      b.append(e("b", "", x.ben === "but" ? "Bụt" : "Con"), e("span", "", x.chu || (x.vi !== "khac" && VI[x.vi]?.[0]) || (x.anh ? "Một tấm ảnh" : "Ảnh đã được gỡ")), e("i", "", `${ngay(x.luc)}${x.anh && x.chu ? " · có ảnh" : ""}${x.phep && !daNhan(x) ? " · còn phép chưa nhận" : ""}`)); ds.append(b);
     }
     dat(e("h2", "", "Thư của con với bụt"), hanXoa(), ds, nut("Lưu thư ra tệp", () => luu()), nut("Quay lại", () => viet(), "nhe"));
   }
-  function docCon(x) { const g = e("article", "lathu"); g.append(e("h2", "", VI[x.vi]?.[0] || "Con thưa bụt")); for (const d of (x.chu || "").split("\n").filter(Boolean)) g.append(e("p", "", d)); dat(e("p", "nho", ngay(x.luc)), g, nut("Thư cũ", () => thuCu())); }
+  function docCon(x) { const g = e("article", "lathu"); g.append(e("h2", "", VI[x.vi]?.[0] || "Con thưa bụt")); for (const d of (x.chu || "").split("\n").filter(Boolean)) g.append(e("p", "", d)); if (x.anh) g.append(AnhBut.xem(goi, x, { go: true, luu: true })); dat(e("p", "nho", ngay(x.luc)), g, nut("Thư cũ", () => thuCu())); }
   function luu() {
-    const chu = [...la].reverse().map((x) => `=== ${ngay(x.luc)}, ${x.ben === "but" ? "Bụt" : "Con"} ===\n${[x.ben === "con" && x.vi !== "khac" ? VI[x.vi]?.[0] : "", x.chu].filter(Boolean).join("\n")}`).join("\n\n");
+    const chu = [...la].reverse().map((x) => `=== ${ngay(x.luc)}, ${x.ben === "but" ? "Bụt" : "Con"} ===\n${[x.ben === "con" && x.vi !== "khac" ? VI[x.vi]?.[0] : "", x.chu, x.anh ? "(có kèm ảnh, ảnh không nằm trong tệp này)" : ""].filter(Boolean).join("\n")}`).join("\n\n");
     return Chung.gui(new File([`Thư gửi Bụt, Phú Bà 365\n\n${chu}\n`], "thu-gui-but.txt", { type: "text/plain" })).catch(() => {});
   }
   // trang nhật ký chép sang: chỉ điền sẵn vào ô, con vẫn tự bấm gửi
