@@ -4,5 +4,6 @@ self.CAU_HINH = {
   khoaCongKhai: "BM8UUEohPIHM-9cxUwvg1G6Zmh2f2HzKHPCArzqhEGSTstyLWV92crigt3DaUxL0LD_IXqGXLj2i-VNJAwQ4qCU",
   mayGui: "https://phu-ba-365.haudt15111971.workers.dev",
   ngayDau: "2027-02-06",
+  ngayVang: ["2027-02-14", "2027-03-14", "2027-04-14", "2027-08-08"], // không có tờ lịch: mèo bỏ nhà đi một hôm
   ngayCuoi: "2028-02-05", // bóc xong tờ này mèo trả lại điều ước
 };

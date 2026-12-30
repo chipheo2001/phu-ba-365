@@ -315,6 +315,26 @@ ol li::before{content:counter(b);font:800 18px/36px var(--tron);height:34px;bord
 ol svg{height:1.25em;width:1.25em;vertical-align:-.25em}
 .gon .chong{min-height:0}
 /* Xoay ngang: lịch bên trái, nút bên phải, số và câu nằm cạnh nhau */
+/* ---------- ngày mèo bỏ nhà đi ---------- */
+.phong.vang{--h:min(calc(100dvh - 268px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),112vw,700px);padding-bottom:0;background:var(--tuong);overflow:hidden}
+.vang::before{content:"";position:absolute;inset:auto 0 0;height:calc(var(--h)*80/380 + env(safe-area-inset-bottom) + 26px);background:#E9C49A}
+.dem .vang::before{background:#5A4A63}
+.phong.vang>.canh{order:3;margin:auto 0 calc(env(safe-area-inset-bottom) + 26px)!important;width:auto;max-width:none}
+.phong.vang>.canh svg{width:auto;height:var(--h);max-height:none;aspect-ratio:360/380}
+.thubui{position:relative;background:#FFF6DC;color:var(--muc);border-radius:4px;padding:20px 18px 14px;transform:rotate(-1.4deg);box-shadow:0 10px 18px -10px var(--bong);font:700 19px/1.4 var(--tron)}
+.thubui::before{content:"";position:absolute;top:-10px;left:50%;width:78px;height:20px;margin-left:-39px;background:#F39AAE;opacity:.85;transform:rotate(2deg)}
+.thubui b{display:block;margin-top:6px;text-align:right;font-weight:800;color:#C2503F}.thubui b::before{content:"Ký tên: ";font-weight:600;color:#7A5B47}
+.vang .troi{fill:#A9DDF0}.vang .doixa{fill:#9CCB8B}.vang .doigan{fill:#7DB76D}.vang .duong{fill:#F3DDB0}.vang .nangcua{fill:#fff;opacity:.3}.vang .trang{display:none}
+.dem .vang .troi{fill:#33406F}.dem .vang .doixa{fill:#3F5C6B}.dem .vang .doigan{fill:#34505C}.dem .vang .duong{fill:#8C86A8}.dem .vang .nangcua{opacity:.12}.dem .vang .trang{display:inline}.dem .vang :is(.matgioi,.may){display:none}
+.vang .di{animation:diXa 9s .5s cubic-bezier(.3,.2,.45,1) both}
+@keyframes diXa{0%{transform:translate(186px,326px) scale(.46)}28%{transform:translate(180px,296px) scale(.37)}58%{transform:translate(211px,262px) scale(.25)}82%{transform:translate(208px,240px) scale(.19)}100%{transform:translate(190px,220px) scale(.15)}}
+.vang .nhun{animation:nhun .46s ease-in-out 21 alternate}
+@keyframes nhun{from{transform:rotate(-2.6deg)}50%{transform:translateY(-9px)}to{transform:rotate(2.6deg)}}
+.vang .buoc{animation:buoc .46s ease-in-out 21 alternate}.vang .buoc.p{animation-direction:alternate-reverse}
+@keyframes buoc{from{transform:translateY(-16px)}to{transform:none}}
+.vang .duoi-lung{transform-origin:150px 300px;animation:lac 2.4s ease-in-out infinite}
+.phong.vang .canh .noi{top:auto;bottom:65%;right:3%;white-space:nowrap}
+
 @media (orientation:landscape) and (max-height:520px){
   :root{--d:clamp(.62px,100dvh/470,1px);--c:calc(.62*var(--d))}
   main{flex-direction:row;gap:28px}
@@ -347,6 +367,7 @@ ol svg{height:1.25em;width:1.25em;vertical-align:-.25em}
   body.thaydo .lich{flex:0 0 36vw;width:36vw;align-items:center}
   body.thaydo .tudo{max-width:none;border-radius:22px 0 0 0}
   .tu .noi{right:0}
+  .phong.vang{--h:calc(100dvh - 22px)}.phong.vang.vang::before{grid-area:auto!important}.phong.vang>.canh{align-self:end!important;margin:0 0 22px!important}
   .tudo .ten{padding-top:8px}.loai{padding-block:2px}.khoe{padding-block:4px 10px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
