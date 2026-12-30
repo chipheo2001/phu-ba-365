@@ -223,6 +223,8 @@ async function catHop(ds) {
   for (const x of ds) if (!da.has(x.id)) await kho.put(`kem/thuMo/${x.id}.json`, new Response(JSON.stringify(x)));
   return (await Kho.cho("thuMo")).length > truoc;
 }
+// Các tờ đang có trong máy, để máy gửi biết còn thiếu tờ nào. Tờ diễn tập không tính khi đã tới ngày thật.
+const toDangCo = async () => { const daToi = new Date() >= ngayCua(ngayDau); return (await docThu()).filter((x) => !!x.dienTap !== daToi).map((x) => x.ngay); };
 async function ghiDanh(dk, matKhau) {
   const kq = await goiMay("/dangky", { matKhau, dk: dk.toJSON(), tz: muiGio() });
   if (kq.ma === 200) { nho.ghi("da-gui", dk.endpoint); nho.ghi("mat-khau", matKhau); await catHop(kq.thuMo).catch(() => {}); }
@@ -263,18 +265,24 @@ async function manBat(reg, loi, coLich) {
   duoi.replaceChildren(o, b, bao, ...(coLich ? [nut("Về lịch", manLich, "nhe")] : []));
 }
 
-// Mỗi lần mở app: báo múi giờ hiện tại. Máy gửi quên máy này thì tự ghi danh lại.
+// Mỗi lần mở app: báo múi giờ hiện tại và lấy bù tờ còn thiếu (thông báo có thể lạc). Máy gửi quên máy này thì tự ghi danh lại.
 let chamCuoi = 0;
 async function chamMay(reg) {
-  if (Date.now() - chamCuoi < 600000) return;
+  if (Date.now() - chamCuoi < 60000) return;
   chamCuoi = Date.now();
   try {
     const dk = await reg.pushManager.getSubscription();
     if (!dk) return;
-    const kq = dungKhoa(dk) ? await goiMay("/cham", { endpoint: dk.endpoint, tz: muiGio() }) : { ma: 200, biet: false };
+    const kq = dungKhoa(dk) ? await goiMay("/cham", { endpoint: dk.endpoint, tz: muiGio(), co: await toDangCo(), bao: Notification.permission }) : { ma: 200, biet: false };
     if (kq.ma !== 200) return;
     if (kq.biet && Chat.bat !== !!kq.chat) { Chat.bat = !!kq.chat; veBong(); }
-    if (kq.biet) { if (await catHop(kq.thuMo) && !ban() && !chong.querySelector(".roi,.keo")) manLich(); return; }
+    if (kq.biet) {
+      const thieu = kq.to ?? [];
+      for (const x of thieu) await self.catTo(x);
+      const themThu = await catHop(kq.thuMo);
+      if ((themThu || thieu.length) && !ban() && !chong.querySelector(".roi,.keo")) { await manLich(); if (thieu.length) henGiau(true); }
+      return;
+    }
     const mk = nho.lay("mat-khau");
     if (mk && dungKhoa(dk) && (await ghiDanh(dk, mk)).ma === 200) return;
     if (!ban()) manBat(reg, "Mèo cần bạn bật lại thông báo.");
