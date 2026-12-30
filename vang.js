@@ -44,7 +44,7 @@ const Vang = (() => {
     hinh.onclick = () => { noi.textContent = DAP[lan++ % DAP.length]; noi.classList.add("hien"); clearTimeout(hen); hen = setTimeout(() => noi.classList.remove("hien"), 2200); };
     man.append(e("h2", "", "Mèo bỏ nhà đi rồi"), to, hinh);
   }
-  const nay = () => NGAY.includes(homNay());
+  const nay = () => NGAY.includes(homNay()) && nho.doc("but-tin", null)?.vai !== "tang"; // người tặng vẫn vào đọc thư được
   if (nay() && nho.lay("da-gui")) mo(() => {}); // mở ngay, khỏi thoáng thấy mèo còn nằm trên lịch
   return { mo, nay, THU, get dangMo() { return !!man?.isConnected; } };
 })();

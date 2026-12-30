@@ -128,7 +128,7 @@ async function manLich() {
   navigator.clearAppBadge?.().catch(() => {});
   if (!ds.length) {
     chong.replaceChildren(toBia());
-    duoi.replaceChildren(nutThay());
+    duoi.replaceChildren(nho.doc("but-tin", null)?.vai === "tang" ? await hangDuoi() : nutThay()); // người tặng không có tờ nào vẫn vào được hộp của bụt
     veBong();
     return;
   }
