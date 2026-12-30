@@ -1,6 +1,6 @@
 // Nhận thông báo mỗi sáng, cất lời nhắn vào máy và cho mở khi mất mạng.
 importScripts("config.js", "so.js");
-const VO = "vo-26"; // đổi bất kỳ tệp nào cũng phải tăng số này, không thì điện thoại giữ mãi bản cũ
+const VO = "vo-27"; // đổi bất kỳ tệp nào cũng phải tăng số này, không thì điện thoại giữ mãi bản cũ
 const MEO = "meo"; // tên mèo người dùng đặt, để thông báo gọi đúng tên
 const TEP = ["./", "style.css", "them.css", "but.js", "hopbut.js", "nhatky.js", "chung.js", "so.js", "vemeo.js", "meo.js", "dongtac.js", "tudo.js", "phong.js", "khoe.js", "qua.js", "phieu.js", "que.js", "giau.js", "uoc.js", "dangchup.js", "phukien.js", "dai4.js", "chat.js", "tiem.js", "hopthu.js", "sinhnhat.js", "vang.js", "app.js", "config.js", "manifest.webmanifest", "icons/icon-192.png",
   "fonts/baloo-2-latin-wght-normal.woff2", "fonts/baloo-2-vietnamese-wght-normal.woff2",
