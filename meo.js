@@ -16,6 +16,7 @@ const Meo = (() => {
     $("meo").setAttribute("viewBox", VeMeo.KHUNG[dang]);
     $("meo").innerHTML = VeMeo[dang]({ ...chon, ...tamThoi });
     for (const id of ["dauMeo", "matMeo", "conNguoi", "d1", "d2", "d3"]) phan[id] = $(id);
+    phan.nguc = $("meo").querySelector(".minh,.nguoi"); phan.bongTai = $("meo").querySelector(".bong-tai");
   }
   ve();
 
@@ -28,6 +29,9 @@ const Meo = (() => {
     goc.classList.toggle("dem", dem);
     ["--tuong", "--nang", "--bong"].forEach((b, i) => (dem ? goc.style.removeProperty(b) : goc.style.setProperty(b, mau[i])));
     $("mauNen")?.setAttribute("content", dem ? "#37457A" : mau[0]);
+    goc.style.background = "";
+    const L = VeMeo.LOAI[0][2][chon.long], cho = [mau[0], L.long, L.mat || L.bung, L.net || "#3E2012"].join(); // màu cho màn chờ lần sau
+    if (nho.lay("mau-cho") !== cho) nho.ghi("mau-cho", cho);
     const lau = performance.now() - chamCuoi;
     lich.classList.toggle("ngu", dang === "nam" && (!dangGoi && lau > (dem ? 11000 : 180000) || (dem && !dangGoi && lan === 0)));
   }
@@ -121,11 +125,13 @@ const Meo = (() => {
   function veDuoi(t, bien) {
     VeMeo.duong(t, bien, VeMeo.GOC[dang]).forEach((d, i) => phan[`d${i + 1}`].setAttribute("d", d));
   }
-  let pha = 0, truoc = 0, bien = 1;
+  let pha = 0, truoc = 0, bien = 1, tho = 0;
   function khung(luc) {
-    requestAnimationFrame(khung);
+    // Mèo nằm yên thì vẽ khoảng 30 hình một giây là đủ mượt; đang diễn, đang vui hay vừa chạm thì vẽ hết mức
+    const che = document.body.classList.contains("cophong"), nhanh = !che && (self.DongTac?.dangDien || lich.classList.contains("vui") || luc - lucNhin < 1500);
+    if (nhanh) requestAnimationFrame(khung); else setTimeout(() => requestAnimationFrame(khung), che ? 200 : 26);
     const dt = Math.min((luc - truoc) / 1000, .05); truoc = luc;
-    if (document.body.classList.contains("cophong")) return; // màn phụ đang che, khỏi vẽ
+    if (che) return; // màn phụ đang che, khỏi vẽ
     const tuThe = self.DongTac?.buoc(luc); // động tác đang diễn: đầu lệch, mắt nhìn, đuôi quẫy
     const say = ngu(), hung = lich.classList.contains("vui") || dangGoi;
     pha += dt * (say ? .7 : hung ? 5.2 : 2.1);
@@ -138,6 +144,11 @@ const Meo = (() => {
     phan.dauMeo.setAttribute("transform", `translate(${(x * 2 + hx).toFixed(2)} ${(y * 1.5 + nhun + hy).toFixed(2)}) rotate(${(x * 3.5 + (say ? 4 : 0) + hr).toFixed(2)} 150 170)`);
     phan.matMeo.setAttribute("transform", `translate(${(x * 6).toFixed(2)} ${(y * 4).toFixed(2)})`);
     phan.conNguoi.setAttribute("transform", `translate(${(x * 3).toFixed(2)} ${(y * 2.5).toFixed(2)})`);
+    // thở và lắc bông tai vẽ chung nhịp này, để mỗi hình chỉ phải tô mèo một lần
+    tho += dt / (say ? 5 : dang === "dung" ? 3 : 3.4);
+    const no = (1 - Math.cos(tho * 6.2832)) / 2, [nx, ny] = dang === "dung" ? [.008, .016] : [.012, .035];
+    phan.nguc.style.transform = `scale(${(1 + nx * no).toFixed(4)},${(1 + ny * no).toFixed(4)})`;
+    if (phan.bongTai) phan.bongTai.style.transform = `rotate(${(.5 - 7.5 * Math.cos(luc / 1300 * 3.1416)).toFixed(1)}deg)`;
   }
   veDuoi(0, 1); xemGio();
   if (!tinh.matches) requestAnimationFrame(khung);

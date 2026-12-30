@@ -43,19 +43,9 @@ const Phong = (() => {
   return { mo, dong, phaoGiay, lo, om, get dangMo() { return !!hop; } };
 })();
 
-// Kho đồ gửi kèm tờ lịch. Nội dung nằm trong Cache "kem" do sw.js cất, dấu "đã xem" nằm trong localStorage.
+// Kho đồ gửi kèm tờ lịch. Nội dung nằm trong sổ (so.js), dấu "đã xem" nằm trong localStorage.
 const Kho = (() => {
-  const nguon = {
-    async doc(loai) {
-      if (!("caches" in window)) return [];
-      const kho = await caches.open("kem");
-      return (await Promise.all((await kho.keys()).filter((k) => k.url.includes(`/kem/${loai}/`)).map(async (k) => (await kho.match(k))?.json()))).filter(Boolean);
-    },
-    async xoa(loai, id) {
-      const kho = await caches.open("kem");
-      for (const k of await kho.keys()) if (k.url.endsWith(`/kem/${loai}/${id}.json`)) await kho.delete(k);
-    },
-  };
+  const nguon = { doc: (loai) => So.kem(loai), xoa: (loai, id) => So.boMon(loai, id) };
   const da = (loai) => Chung.nho.doc(`da-${loai}`, []);
   return {
     nguon, da, ngay: "",

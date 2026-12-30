@@ -1,10 +1,8 @@
 // Nhận thông báo mỗi sáng, cất lời nhắn vào máy và cho mở khi mất mạng.
-importScripts("config.js", "cat.js");
-const VO = "vo-22"; // đổi bất kỳ tệp nào cũng phải tăng số này, không thì điện thoại giữ mãi bản cũ
-const THU = "thu";
+importScripts("config.js", "so.js");
+const VO = "vo-23"; // đổi bất kỳ tệp nào cũng phải tăng số này, không thì điện thoại giữ mãi bản cũ
 const MEO = "meo"; // tên mèo người dùng đặt, để thông báo gọi đúng tên
-const KEM = "kem"; // thư, quà, phiếu cào, quẻ, lời nhắn giấu đến kèm tờ lịch
-const TEP = ["./", "style.css", "chung.js", "cat.js", "vemeo.js", "meo.js", "dongtac.js", "tudo.js", "phong.js", "khoe.js", "qua.js", "phieu.js", "que.js", "giau.js", "uoc.js", "dangchup.js", "phukien.js", "dai4.js", "chat.js", "tiem.js", "hopthu.js", "sinhnhat.js", "vang.js", "app.js", "config.js", "manifest.webmanifest", "icons/icon-192.png",
+const TEP = ["./", "style.css", "chung.js", "so.js", "vemeo.js", "meo.js", "dongtac.js", "tudo.js", "phong.js", "khoe.js", "qua.js", "phieu.js", "que.js", "giau.js", "uoc.js", "dangchup.js", "phukien.js", "dai4.js", "chat.js", "tiem.js", "hopthu.js", "sinhnhat.js", "vang.js", "app.js", "config.js", "manifest.webmanifest", "icons/icon-192.png",
   "fonts/baloo-2-latin-wght-normal.woff2", "fonts/baloo-2-vietnamese-wght-normal.woff2",
   "fonts/be-vietnam-pro-latin-500-normal.woff2", "fonts/be-vietnam-pro-vietnamese-500-normal.woff2"];
 
@@ -14,7 +12,7 @@ self.addEventListener("install", (e) => {
 
 self.addEventListener("activate", (e) => {
   e.waitUntil((async () => {
-    const cu = (await caches.keys()).filter((ten) => ![VO, THU, MEO, KEM].includes(ten));
+    const cu = (await caches.keys()).filter((ten) => ![VO, MEO, "so", "thu", "kem"].includes(ten));
     for (const ten of cu) await caches.delete(ten);
     await self.clients.claim();
     // vừa thay bản cũ: trang đang mở tự nạp lại (không await, vì lần nạp đó phải đợi bước này xong)
@@ -61,27 +59,30 @@ function docTin(e) {
     return (goi.notification ? goi.notification.data : goi) ?? null; // gói kiểu cũ để thẳng tờ lịch ở ngoài
   } catch { return null; }
 }
-// Báo máy gửi là đã nhận, để máy gửi khỏi gửi lại
-async function baoNhan(ngay, hien) {
-  const dk = await self.registration.pushManager.getSubscription();
-  if (dk) await fetch(`${self.CAU_HINH.mayGui}/nhan`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ endpoint: dk.endpoint, ngay, hien }) });
+const ngu = (ms, x) => new Promise((r) => setTimeout(r, ms, x));
+// Báo máy gửi là đã nhận tờ nào và thông báo có hiện được không. Gói tin mang sẵn mã máy, vì ở đây iPhone không phải lúc nào cũng cho hỏi đăng ký.
+async function baoNhan(thu, hien) {
+  const kq = await Promise.race([hien.then(() => "có hiện", (loi) => `không hiện: ${loi?.name}`), ngu(2500, "chưa rõ")]);
+  const dk = thu.may ? null : await Promise.race([self.registration.pushManager.getSubscription(), ngu(2000, null)]);
+  await fetch(`${self.CAU_HINH.mayGui}/nhan`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ may: thu.may, endpoint: dk?.endpoint, ngay: thu.ngay, hien: kq }) });
 }
 
+// Mỗi việc chạy riêng: một việc bị treo thì các việc khác vẫn xong
 self.addEventListener("push", (e) => {
   e.waitUntil((async () => {
-    const thu = docTin(e); // không đọc được thì vẫn phải hiện thông báo
-    const hien = self.registration.showNotification(thu?.bao ? `${await tenMeo()} nhắn nè` : `${await tenMeo()} có tờ mới nè!`, {
+    const thu = docTin(e), ten = await Promise.race([tenMeo(), ngu(600, "Mèo")]); // không đọc được tin thì vẫn phải hiện thông báo
+    const hien = self.registration.showNotification(thu?.bao ? `${ten} nhắn nè` : `${ten} có tờ mới nè!`, {
       body: thu?.bao ? thu.bao : thu?.dip ? `Hôm nay đặc biệt nha: ${thu.dip}.` : GOI[(thu?.so || 0) % GOI.length],
       icon: "icons/icon-192.png", lang: "vi",
       tag: thu?.ngay || (thu?.bao ? "bao" : "loi-nhan"), // cùng một ngày thì thay nhau, không hiện hai lần
       data: { ngay: thu?.ngay },
     });
-    const viec = [hien];
-    if (thu?.ngay) viec.push(self.catTo(thu));
-    if (self.navigator.setAppBadge && !thu?.bao) viec.push(self.navigator.setAppBadge(1).catch(() => {}));
-    const [kq] = await Promise.allSettled(viec);
-    for (const cua of await self.clients.matchAll({ type: "window" })) cua.postMessage("co-thu-moi");
-    if (thu?.ngay) await baoNhan(thu.ngay, kq.status === "fulfilled").catch(() => {});
+    if (!thu?.bao) self.navigator.setAppBadge?.(1).catch(() => {});
+    const cat = async () => {
+      if (thu?.ngay) await self.So.cat([thu]);
+      for (const cua of await self.clients.matchAll({ type: "window" })) cua.postMessage("co-thu-moi");
+    };
+    await Promise.allSettled([hien, cat(), thu?.ngay ? baoNhan(thu, hien) : null]);
   })());
 });
 

@@ -18,12 +18,11 @@ main{min-height:100dvh;display:flex;flex-direction:column;align-items:center;jus
 .meo{position:absolute;z-index:6;top:calc(-6*var(--c));left:50%;width:calc(360*var(--c));margin-left:calc(-172*var(--c));overflow:visible;pointer-events:none}
 .meo :is(.dau-meo,.minh,.chan){pointer-events:auto;cursor:pointer}.meo .duoi-meo{pointer-events:stroke;cursor:pointer}
 #gioT,#gioP,#vatLa{pointer-events:none}
-.minh{transform-origin:240px 178px;animation:tho 3.4s ease-in-out infinite}
-@keyframes tho{50%{transform:scale(1.012,1.035)}}
+.minh{transform-origin:240px 178px}
 .tai.trai{transform-origin:98px 68px}.tai.phai{transform-origin:202px 68px}
 .tai.vay{animation:vay .42s ease-in-out}
 @keyframes vay{25%{transform:rotate(-9deg)}50%{transform:rotate(5deg)}75%{transform:rotate(-5deg)}}
-.bong-tai{transform-origin:239px 58px;animation:lac 2.6s ease-in-out infinite}
+.bong-tai{transform-origin:239px 58px}.phong .bong-tai{animation:lac 2.6s ease-in-out infinite}
 @keyframes lac{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(8deg)}}
 .mat-mo{transform-origin:150px 124px}
 .mat-mo.chop{animation:chop .19s ease-in-out}
@@ -31,7 +30,6 @@ main{min-height:100dvh;display:flex;flex-direction:column;align-items:center;jus
 .mat-cuoi,.mat-ngu,.mieng-ha{opacity:0}
 .vui .mat-cuoi,.vui .mieng-ha{opacity:1}.vui .mat-mo{opacity:0}
 .ngu:not(.vui) .mat-ngu{opacity:1}.ngu:not(.vui) .mat-mo{opacity:0}
-.ngu .minh{animation-duration:5s}
 .nham:not(.vui) .mat-ngu{opacity:1}.nham:not(.vui) .mat-mo{opacity:0}
 /* động tác: vươn vai, rình bướm, ngửa bụng, xoay khi thử đồ */
 .vuon .minh{animation:vuonvai 2.9s ease-in-out}.rinh .minh{animation:rinh .22s ease-in-out infinite}.ngua .minh{animation:ngua 3.2s ease-in-out}
@@ -136,7 +134,7 @@ body.cophong{overflow:hidden}body.cophong main{visibility:hidden}body.cophong ma
 .bang{display:flex;flex-direction:column;gap:8px;background:#fff;color:var(--muc);border-radius:24px;padding:18px 18px 20px}
 .bang button{margin-top:6px}
 .tiendo{height:16px;border-radius:99px;background:#F6E7D7;overflow:hidden}.tiendo i{display:block;height:100%;border-radius:99px;background:var(--vang)}
-.phong .nguoi,.tu .nguoi{transform-origin:150px 348px;animation:tho2 3s ease-in-out infinite}
+.phong .nguoi,.tu .nguoi{transform-origin:150px 348px}.phong .nguoi{animation:tho2 3s ease-in-out infinite}
 @keyframes tho2{50%{transform:scale(1.008,1.016)}}
 .nv .bong-tai{animation:none}
 .canh.nhon .khach{animation:nhay .4s ease-out 3}.canh.nhon .nv1{animation:nhay .4s ease-out .1s 2}
@@ -290,7 +288,7 @@ button.bongchat{position:absolute;z-index:7;top:calc(4*var(--c));right:0;width:5
 @keyframes vayT{to{transform:rotate(62deg)}}@keyframes vayP{to{transform:rotate(-62deg)}}
 body.thaydo main{--cao:min(43dvh,400px);gap:0;justify-content:flex-start;padding-inline:0;padding-bottom:0;height:100dvh}
 body.thaydo .duoi{display:none}
-.tudo{flex:1;min-width:0;min-height:0;width:100%;max-width:560px;display:flex;flex-direction:column;background:#fff;color:var(--muc);border-radius:26px 26px 0 0;box-shadow:0 -10px 26px -10px var(--bong);padding-bottom:env(safe-area-inset-bottom)}
+.tudo{contain:layout paint;flex:1;min-width:0;min-height:0;width:100%;max-width:560px;display:flex;flex-direction:column;background:#fff;color:var(--muc);border-radius:26px 26px 0 0;box-shadow:0 -10px 26px -10px var(--bong);padding-bottom:env(safe-area-inset-bottom)}
 .tudo[hidden]{display:none}
 .tudo .ten{display:flex;gap:10px;padding:12px 16px 4px}
 .tudo input{flex:1;min-width:0;font:700 18px/1.2 var(--tron);color:var(--muc);background:#FBF1E6;border:0;border-radius:14px;padding:12px 14px 9px}
@@ -301,7 +299,7 @@ body.thaydo .duoi{display:none}
 .loai::-webkit-scrollbar{display:none}
 .loai button{width:auto;flex:none;min-height:44px;font-size:16px;padding:9px 14px 6px;border-radius:99px;background:none;box-shadow:none;color:#7A5B47}
 .loai button[aria-selected=true]{background:var(--do);color:#fff}
-.ke{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));align-content:start;gap:8px;padding:6px 16px 14px}
+.ke{contain:layout paint;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));align-content:start;gap:8px;padding:6px 16px 14px}
 .o{font:600 13px/1.2 var(--tron);display:flex;flex-direction:column;align-items:center;gap:4px;background:#FBF1E6;border-radius:18px;padding:8px 4px 7px;box-shadow:none;border:3px solid transparent}
 .o[aria-pressed=true]{border-color:var(--cam-dam);background:#FFE3B8}
 .o svg{width:100%;height:68px;display:block;border-radius:12px}.o .bong-tai{animation:none}

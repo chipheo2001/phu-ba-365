@@ -190,5 +190,5 @@ self.DongTac = (() => {
   moMan();
   document.addEventListener("visibilitychange", () => { if (document.hidden) dung(); else moMan(); });
 
-  return { buoc, dien, dung, cham, DS };
+  return { buoc, dien, dung, cham, DS, get dangDien() { return !!nay; } };
 })();

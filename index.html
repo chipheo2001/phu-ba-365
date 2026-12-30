@@ -7,12 +7,60 @@
 <title>Phú Bà 365</title>
 <meta id="mauNen" name="theme-color" content="#BFE4F3">
 <meta name="apple-mobile-web-app-title" content="Phú Bà 365">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="style.css">
+<!-- hình iPhone hiện trong lúc mở app, trước khi trang kịp chạy -->
+<link rel="apple-touch-startup-image" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="cho/440x956-3.png">
+<link rel="apple-touch-startup-image" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="cho/430x932-3.png">
+<link rel="apple-touch-startup-image" media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="cho/428x926-3.png">
+<link rel="apple-touch-startup-image" media="(device-width:420px) and (device-height:912px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="cho/420x912-3.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="cho/414x896-3.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="cho/414x896-2.png">
+<link rel="apple-touch-startup-image" media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="cho/402x874-3.png">
+<link rel="apple-touch-startup-image" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="cho/393x852-3.png">
+<link rel="apple-touch-startup-image" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="cho/390x844-3.png">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="cho/375x812-3.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:736px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="cho/414x736-3.png">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="cho/375x667-2.png">
+<link rel="apple-touch-startup-image" media="(device-width:1032px) and (device-height:1376px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="cho/1032x1376-2.png">
+<link rel="apple-touch-startup-image" media="(device-width:1024px) and (device-height:1366px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="cho/1024x1366-2.png">
+<link rel="apple-touch-startup-image" media="(device-width:834px) and (device-height:1210px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="cho/834x1210-2.png">
+<link rel="apple-touch-startup-image" media="(device-width:834px) and (device-height:1194px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="cho/834x1194-2.png">
+<link rel="apple-touch-startup-image" media="(device-width:820px) and (device-height:1180px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="cho/820x1180-2.png">
+<link rel="apple-touch-startup-image" media="(device-width:810px) and (device-height:1080px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="cho/810x1080-2.png">
+<link rel="apple-touch-startup-image" media="(device-width:768px) and (device-height:1024px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="cho/768x1024-2.png">
+<link rel="apple-touch-startup-image" media="(device-width:744px) and (device-height:1133px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="cho/744x1133-2.png">
+<style>
+/* màn chờ: nằm ngay trong trang nên hiện được trước khi các tệp khác tải xong */
+html{background:#BFE4F3}
+#cho{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#BFE4F3;color:#4A2A17;font:700 18px/1.35 "Baloo 2",system-ui,sans-serif;text-align:center;transition:opacity .22s}
+#cho.xong{opacity:0;pointer-events:none}
+#cho svg{width:150px;overflow:visible;transform-origin:50% 100%;animation:choNhun .7s ease-in-out infinite alternate}
+#cho p{margin:18px 24px 0;min-height:50px;opacity:0;animation:choHien .3s .5s forwards}
+@keyframes choNhun{from{transform:scale(1.03,.95)}to{transform:scale(.98,1.05)}}
+@keyframes choHien{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#cho svg{animation:none}}
+</style>
+<link rel="stylesheet" href="style.css" id="css" media="print" onload="this.media='all'">
 </head>
 <body>
+<div id="cho" role="status">
+  <svg viewBox="40 14 220 174" aria-hidden="true"><g fill="var(--long,#FBAE45)" stroke="var(--long,#FBAE45)" stroke-width="10" stroke-linejoin="round"><path d="M71 88C60 56 63 30 72 21C84 20 108 36 124 52Z"/><path d="M229 88C240 56 237 30 228 21C216 20 192 36 176 52Z"/></g><path d="M77 74C71 54 72 40 76 34C85 36 98 46 106 54ZM223 74C229 54 228 40 224 34C215 36 202 46 194 54Z" fill="#FFB9A6"/><path d="M150 40C206 40 244 74 247 118C249 160 210 185 150 185C90 185 51 160 53 118C56 74 94 40 150 40Z" fill="var(--long,#FBAE45)"/><ellipse cx="150" cy="158" rx="44" ry="25" fill="var(--bung,#FFF3E0)"/><path d="M95 121Q109 133 123 121M177 121Q191 133 205 121" fill="none" stroke="var(--net,#3E2012)" stroke-width="5" stroke-linecap="round"/><path d="M135 150Q143 158 150 149Q157 158 165 150" fill="none" stroke="#3E2012" stroke-width="3.8" stroke-linecap="round"/><path d="M143 139Q150 135.500 157 139Q156.500 146 150 148Q143.500 146 143 139Z" fill="#E8655A"/></svg>
+  <p id="choChu">Đợi mèo xíu nha…</p>
+</div>
+<script>
+// tô màn chờ theo tường và bộ lông đang chọn (meo.js ghi sẵn), ban đêm thì tối lại
+(function () {
+  var c = document.getElementById("cho"), g = new Date().getHours(), m = [];
+  try { m = (localStorage.getItem("mau-cho") || "").split(","); } catch (e) { /* chế độ riêng tư */ }
+  if (m[1]) { c.style.setProperty("--long", m[1]); c.style.setProperty("--bung", m[2]); c.style.setProperty("--net", m[3]); }
+  var tuong = g >= 22 || g < 6 ? "#37457A" : m[0];
+  if (tuong) { c.style.background = document.documentElement.style.background = tuong; if (tuong === "#37457A") c.style.color = "#FFF3E0"; }
+  setTimeout(function () { var p = document.getElementById("choChu"); if (p) p.textContent = "Mạng hơi yếu, mèo vẫn đang chạy tới…"; }, 7000);
+})();
+</script>
 <div class="nang" aria-hidden="true"><i></i><i></i></div>
 <main id="man">
   <div class="lich" id="lich">
@@ -27,7 +75,7 @@
   <section class="tudo" id="tudo" hidden></section>
 </main>
 <script src="config.js"></script>
-<script src="cat.js"></script>
+<script src="so.js"></script>
 <script src="chung.js"></script>
 <script src="vemeo.js"></script>
 <script src="meo.js"></script>

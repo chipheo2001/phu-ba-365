@@ -39,17 +39,13 @@ function toNgay(thu) {
 
 const quenHet = () => { for (const k of ["da-boc", "cap-tiem", "dieu-uoc", "da-thuMo", "da-qua", "da-phieu", "da-que", "da-bi", "sn-2027-02-07"]) nho.xoa(k); };
 async function docThu() {
-  if (!("caches" in window)) return [];
-  const kho = await caches.open("thu");
-  const ds = await Promise.all((await kho.keys()).map(async (k) => (await kho.match(k)).json()));
+  const ds = await So.thu();
   // Máy thử: trước ngày đầu chỉ giữ tờ diễn tập, từ ngày đầu chỉ giữ tờ thật
   const daToi = new Date() >= ngayCua(ngayDau), bo = ds.filter((x) => !!x.dienTap === daToi);
-  if (bo.length && bo.length < ds.length) {
-    for (const x of bo) for (const k of await kho.keys()) if (k.url.endsWith(`/${x.ngay}.json`)) await kho.delete(k);
-    quenHet();
-    return docThu();
-  }
-  return ds.sort((a, b) => (a.ngay < b.ngay ? -1 : 1));
+  if (!bo.length || bo.length === ds.length) return ds;
+  await So.boThu(bo.map((x) => x.ngay));
+  quenHet();
+  return docThu();
 }
 
 // ---------- bóc lịch ----------
@@ -219,16 +215,18 @@ async function goiMay(duong, x) {
 }
 // Cất đủ các lá thư "Mở khi…" vào hộp, trừ lá đã đọc. Trả về true nếu hộp có thêm lá.
 async function catHop(ds) {
-  if (!Array.isArray(ds) || !("caches" in window)) return false;
-  const kho = await caches.open("kem"), truoc = (await Kho.cho("thuMo")).length, da = new Set(Kho.da("thuMo").map((x) => x.id));
-  for (const x of ds) if (!da.has(x.id)) await kho.put(`kem/thuMo/${x.id}.json`, new Response(JSON.stringify(x)));
-  return (await Kho.cho("thuMo")).length > truoc;
+  if (!Array.isArray(ds)) return false;
+  const co = new Map((await So.kem("thuMo")).map((x) => [x.id, JSON.stringify(x)])), da = new Set(Kho.da("thuMo").map((x) => x.id));
+  const moi = ds.filter((x) => !da.has(x.id) && co.get(x.id) !== JSON.stringify(x));
+  if (moi.length) await So.catMon("thuMo", moi);
+  return moi.some((x) => !co.has(x.id));
 }
 // Các tờ đang có trong máy, để máy gửi biết còn thiếu tờ nào. Tờ diễn tập không tính khi đã tới ngày thật.
 const toDangCo = async () => { const daToi = new Date() >= ngayCua(ngayDau); return (await docThu()).filter((x) => !!x.dienTap !== daToi).map((x) => x.ngay); };
+let doiThu = 0; // máy thử: máy gửi đợi chừng này giây rồi mới đẩy tờ tập
 async function ghiDanh(dk, matKhau) {
   const kq = await goiMay("/dangky", { matKhau, dk: dk.toJSON(), tz: muiGio() });
-  if (kq.ma === 200) { nho.ghi("da-gui", dk.endpoint); nho.ghi("mat-khau", matKhau); await catHop(kq.thuMo).catch(() => {}); }
+  if (kq.ma === 200) { doiThu = kq.cho || 0; nho.ghi("da-gui", dk.endpoint); nho.ghi("mat-khau", matKhau); await catHop(kq.thuMo).catch(() => {}); }
   return kq;
 }
 const LOI_MAY = { 403: "Sai mật khẩu rồi. Hỏi lại người đưa link cho bạn nha.", 429: "Thử sai nhiều lần quá, một tiếng nữa quay lại nha.", 503: "Mèo chưa dậy. Nhắn người đưa link cho bạn giúp mèo." };
@@ -246,9 +244,11 @@ async function manBat(reg, loi, coLich) {
     let dk;
     const ghi = () => reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: khoaNhiPhan(khoaCongKhai) });
     try {
+      await Notification.requestPermission(); // xin quyền ngay trong lúc bấm, rồi mới đợi sw.js cài xong
+      await navigator.serviceWorker.ready;
       try { dk = await ghi(); }
       catch (e) { const cu2 = await reg.pushManager.getSubscription(); if (!cu2) throw e; await cu2.unsubscribe(); dk = await ghi(); } // còn dính đăng ký cũ
-      if (!nho.lay("mat-khau")) { await Promise.all(["thu", "kem"].map((k) => caches.delete(k))); quenHet(); } // lần đầu ghi danh: bắt đầu từ tờ trắng
+      if (!nho.lay("mat-khau")) { await So.xoaHet(); quenHet(); } // lần đầu ghi danh: bắt đầu từ tờ trắng
     } catch {
       bao.textContent = Notification.permission === "denied"
         ? `Thông báo đang bị chặn. Vào Cài đặt > Thông báo > ${ten}, bật Cho phép thông báo rồi mở lại.`
@@ -260,7 +260,8 @@ async function manBat(reg, loi, coLich) {
     b.disabled = false;
     if (kq.ma !== 200) { bao.textContent = LOI_MAY[kq.ma] || "Mạng đang chập chờn, bấm lại giúp mèo."; return; }
     Meo.thuong();
-    manLich();
+    await manLich();
+    if (doiThu) duoi.prepend(the("p", "", `Khóa máy đi, khoảng ${doiThu} giây nữa mèo gọi.`));
   });
   o.onkeydown = (e) => { if (e.key === "Enter") { o.blur(); b.click(); } };
   duoi.replaceChildren(o, b, bao, ...(coLich ? [nut("Về lịch", manLich, "nhe")] : []));
@@ -279,7 +280,7 @@ async function chamMay(reg) {
     if (kq.biet && Chat.bat !== !!kq.chat) { Chat.bat = !!kq.chat; veBong(); }
     if (kq.biet) {
       const thieu = kq.to ?? [];
-      for (const x of thieu) await self.catTo(x);
+      if (thieu.length) await So.cat(thieu);
       const themThu = await catHop(kq.thuMo);
       if ((themThu || thieu.length) && !ban() && !chong.querySelector(".roi,.keo")) { await manLich(); if (thieu.length) henGiau(true); }
       return;
@@ -298,9 +299,8 @@ async function batDau() {
     bia(ten, "Máy này chưa nhận được thông báo từ web. iPhone cần iOS 16.4 trở lên.");
     return duoi.replaceChildren();
   }
-  await navigator.serviceWorker.register("sw.js", { updateViaCache: "none" });
-  const reg = await navigator.serviceWorker.ready;
-  navigator.serviceWorker.onmessage = (e) => { if (e.data === "co-thu-moi" && !ban()) manLich(); };
+  const reg = await navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }); // không đợi cài xong, để lần đầu cũng vẽ được ngay
+  navigator.serviceWorker.onmessage = (e) => { if (e.data !== "co-thu-moi") return; So.quen(); if (!ban()) manLich(); };
   const dk = await reg.pushManager.getSubscription();
   if (!dk || nho.lay("da-gui") !== dk.endpoint) manBat(reg);
   else { await manLich(); chamMay(reg); }
@@ -322,8 +322,11 @@ async function henGiau(moApp) {
   }, 2800); // sau màn sinh nhật, nếu có
 }
 document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) So.quen(); // lúc app nằm ngầm có thể đã có tờ mới
   if (!document.hidden && Vang.dangMo && !Vang.nay()) Phong.dong(); // sang ngày mới, mèo về
   if (!document.hidden) navigator.serviceWorker?.getRegistration().then((r) => r?.update()).catch(() => {}); // có bản mới thì sw.js tự nạp lại trang
   if (!document.hidden && !ban() && !lich.classList.contains("gon") && !chong.querySelector(".roi")) manLich().then(() => henGiau(true)).then(async () => chamMay(await navigator.serviceWorker.ready));
 });
-batDau();
+// Lịch vẽ xong và style.css đã vào thì cất màn chờ
+const coCss = new Promise((r) => { const c = $("css"); if (!c || c.media === "all") r(); else c.addEventListener("load", r); });
+Promise.all([batDau(), coCss]).finally(() => { const c = $("cho"); c?.classList.add("xong"); setTimeout(() => c?.remove(), 260); });
