@@ -1,6 +1,6 @@
 // Nhận thông báo mỗi sáng, cất lời nhắn vào máy và cho mở khi mất mạng.
 importScripts("config.js", "cat.js");
-const VO = "vo-21"; // tăng số này mỗi khi đổi giao diện
+const VO = "vo-22"; // đổi bất kỳ tệp nào cũng phải tăng số này, không thì điện thoại giữ mãi bản cũ
 const THU = "thu";
 const MEO = "meo"; // tên mèo người dùng đặt, để thông báo gọi đúng tên
 const KEM = "kem"; // thư, quà, phiếu cào, quẻ, lời nhắn giấu đến kèm tờ lịch
@@ -22,22 +22,16 @@ self.addEventListener("activate", (e) => {
   })());
 });
 
-// Ưu tiên bản mới trên mạng, mất mạng thì dùng bản đã lưu
+// App nằm sẵn trong máy nên mở là lên ngay, không đợi mạng. Có bản mới (đổi số VO) thì trình duyệt tự tải sw.js mới, cài xong nạp lại trang.
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin) return; // máy gửi ở nơi khác: đi thẳng
   e.respondWith((async () => {
-    try {
-      // GitHub Pages cho trình duyệt giữ tệp 10 phút; luôn hỏi lại để không lẫn bản cũ với bản mới
-      const moi = await fetch(e.request.url, { cache: "no-cache" });
-      if (moi.ok) (await caches.open(VO)).put(e.request, moi.clone());
-      return moi;
-    } catch (loi) {
-      const cu = await caches.match(e.request, { ignoreSearch: true });
-      if (cu) return cu;
-      if (e.request.mode === "navigate") return caches.match("./");
-      throw loi;
-    }
+    const kho = await caches.open(VO), co = await kho.match(e.request.mode === "navigate" ? "./" : e.request, { ignoreSearch: true });
+    if (co) return co;
+    const moi = await fetch(e.request.url, { cache: "no-cache" }); // máy dọn mất bản lưu: lấy lại từ mạng
+    if (moi.ok) kho.put(e.request, moi.clone());
+    return moi;
   })());
 });
 
