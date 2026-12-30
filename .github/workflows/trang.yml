@@ -1,0 +1,38 @@
+name: Kiểm tra rồi đưa trang lên
+# Trang chỉ lên khi bước kiểm tra đạt. Hỏng thì bản đang chạy giữ nguyên.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: trang
+  cancel-in-progress: false
+jobs:
+  kiem:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node .github/kiem.mjs # so với trang đang chạy
+      - run: mkdir /tmp/trang && cp -r ./* /tmp/trang/
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: /tmp/trang
+  len:
+    needs: kiem
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.dua.outputs.page_url }}
+    steps:
+      - id: dua
+        uses: actions/deploy-pages@v5

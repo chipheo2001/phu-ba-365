@@ -1,4 +1,4 @@
-// Kiểm tra mỗi lần đẩy lên main.
+// Kiểm tra trước khi đưa trang lên. Hỏng chỗ nào thì dừng, trang đang chạy giữ nguyên.
 // Quan trọng nhất: đổi tệp mà quên tăng số VO trong sw.js thì điện thoại sẽ giữ mãi bản cũ.
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
