@@ -24,7 +24,7 @@ const TietKiem = (() => {
   // ---------- tiền ----------
   const tron = (n) => Math.round(n * 100) / 100;
   const du = (ds = so.lan) => tron(ds.reduce((x, y) => x + y.tien, 0));
-  const phanTram = (n = du()) => Math.max(0, Math.round(n / so.dich * 1e4) / 100);
+  const phanTram = (n = du()) => Math.max(0, Math.floor(n / so.dich * 1e4 + 1e-6) / 100); // làm tròn xuống: thiếu một đồng thì chưa tính là đủ
   const viet = (n, ma = so.tien) => { const x = TIEN[ma], c = Math.abs(n).toLocaleString("vi-VN", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: x.le }); return ma === "VND" ? `${c} đ` : `${x.kh}${c}`; };
   const che = () => nho.lay("tk-che") === "1", kin = (n) => (che() ? "••••••" : viet(n));
   const doSo = (chuoi, ma) => (TIEN[ma].le ? tron(parseFloat(chuoi.replace(/[^\d.,]/g, "").replace(/[.,](?=.*[.,])/g, "").replace(",", ".")) || 0) : Number(chuoi.replace(/\D/g, "").slice(0, 13)) || 0);
