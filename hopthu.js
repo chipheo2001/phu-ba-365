@@ -18,6 +18,7 @@ const HopThu = (() => {
     const quay = () => mo(xong), them = e("div", "luoi");
     const o = (html, chu, viec) => { const b = e("button", "la"); b.type = "button"; b.innerHTML = html; b.append(e("span", "", chu)); b.onclick = viec; them.append(b); };
     if (Uoc.co) o(Uoc.hu(!Uoc.daMo, !Uoc.daMo), Uoc.daMo ? "Điều ước của bạn" : "Điều ước, mèo giữ", () => Uoc.xem(quay));
+    for (const id of Object.keys(QuaNho.DS)) if (QuaNho.du(id) || QuaNho.daGui(id)) o(QuaNho.hinh(id), QuaNho.dong(id), () => QuaNho.mo(id, quay));
     if (YeuCau.daMo || YeuCau.du) o(YeuCau.hinh(), YeuCau.dong, () => YeuCau.mo(quay));
     for (const x of Kho.da("phieu")) o(Phieu.VE, x.chu, () => Phieu.mo(x, quay, true));
     const mach = await Giau.mach(), voiMeo = e("div", "luoi"), tin = nho.doc("but-tin", null);

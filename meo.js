@@ -15,7 +15,7 @@ const Meo = (() => {
   function ve() {
     $("meo").setAttribute("viewBox", VeMeo.KHUNG[dang]);
     $("meo").innerHTML = VeMeo[dang]({ ...chon, ...tamThoi });
-    for (const id of ["dauMeo", "matMeo", "conNguoi", "d1", "d2", "d3"]) phan[id] = $(id);
+    for (const id of ["dauMeo", "matMeo", "conNguoi", "d1", "d2", "d3", "d4"]) phan[id] = $(id);
     phan.nguc = $("meo").querySelector(".minh,.nguoi"); phan.bongTai = $("meo").querySelector(".bong-tai");
   }
   ve();
@@ -25,7 +25,7 @@ const Meo = (() => {
   // ---------- giờ giấc: đêm mèo ngủ, để yên lâu mèo cũng gật gù ----------
   const khuya = () => epDem ?? (new Date().getHours() >= 22 || new Date().getHours() < 6);
   function xemGio() {
-    const dem = khuya() && dang === "nam", goc = document.documentElement, mau = VeMeo.NEN[chon.nen].mau;
+    const dem = khuya() && dang === "nam", goc = document.documentElement, mau = (dang === "nam" && self.ManHinh?.mau) || VeMeo.NEN[chon.nen].mau; // đang treo cảnh thì theo màu cảnh
     goc.classList.toggle("dem", dem);
     ["--tuong", "--nang", "--bong"].forEach((b, i) => (dem ? goc.style.removeProperty(b) : goc.style.setProperty(b, mau[i])));
     $("mauNen")?.setAttribute("content", dem ? "#37457A" : mau[0]);
@@ -83,7 +83,9 @@ const Meo = (() => {
   }
   // chạm chỗ nào diễn trò chỗ đó; đang ngủ thì dậy đã
   $("meo").addEventListener("pointerdown", (ev) => {
-    const cho = ev.target.closest?.(".dau-meo,.chan,.duoi-meo,.minh"), D = self.DongTac;
+    const ban = ev.target.closest?.(".ban-nho"), cho = ev.target.closest?.(".dau-meo,.chan,.duoi-meo,.minh"), D = self.DongTac;
+    if (ban) { chay(ban, "nhun"); self.ManHinh?.keu("chip"); noiCau(["Chíp chíp!", "Chíp?", "Chíp chíp chíp"][lan++ % 3]); return; } // bạn nhỏ chỉ nhúc nhích khi chạm
+    self.ManHinh?.keu("meo");
     if (dang !== "nam" || !cho || !D || tinh.matches) return xoa();
     const vuaNgu = ngu();
     lan++; chamCuoi = performance.now(); xemGio();
@@ -123,7 +125,7 @@ const Meo = (() => {
 
   // ---------- đuôi ----------
   function veDuoi(t, bien) {
-    VeMeo.duong(t, bien, VeMeo.GOC[dang]).forEach((d, i) => phan[`d${i + 1}`].setAttribute("d", d));
+    VeMeo.duong(t, bien, VeMeo.GOC[dang]).forEach((d, i) => phan[`d${i + 1}`]?.setAttribute(i < 3 ? "d" : "transform", d));
   }
   let pha = 0, truoc = 0, bien = 1, tho = 0;
   function khung(luc) {
@@ -158,7 +160,7 @@ const Meo = (() => {
     get dangGoi() { return dangGoi; },
     get roi() { return !ngu() && !lich.classList.contains("vui") && !document.hidden && !document.body.classList.contains("cophong"); },
     get khuya() { return khuya(); },
-    noi: noiCau, xoa, tim, tinh,
+    noi: noiCau, xoa, tim, tinh, xemGio,
     goi(co) { if (co) self.DongTac?.dung(); dangGoi = co; lich.classList.toggle("goi", co); if (co) noiCau("Có tờ mới nè!", true); else noi.classList.remove("hien"); xemGio(); },
     thuong() { chamCuoi = performance.now(); lan ||= 1; vui(2400); xu(); xemGio(); },
     get chon() { return chon; },

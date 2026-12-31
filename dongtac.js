@@ -15,12 +15,15 @@ self.DongTac = (() => {
   }
   const trong = (p, a, b) => p >= a && p <= b;
   const NGHI = { T: [89, 192], P: [211, 192] };
+  const TO = '<rect x="-29" y="-15" width="58" height="30" rx="4" fill="#8FD0A8" stroke="#2F8272" stroke-width="2.500"/><circle r="7.500" fill="#DFF3E6"/><path d="M-21 -8h7M14 8h7" stroke="#2F8272" stroke-width="2.500" stroke-linecap="round"/>';
+  const xapTien = (lop) => `<g class="${lop}"><path d="M-29 0H29V22Q0 27 -29 22Z" fill="#5FB07F"/><path d="M-29 6Q0 11 29 6M-29 12Q0 17 29 12M-29 18Q0 23 29 18" fill="none" stroke="#2F8272" stroke-width="1.800"/>${TO}</g>`;
+  const TIEN = `<g id="tienDem">${xapTien("xap-tien")}${xapTien("da-dem")}<g class="to-tien">${TO}</g></g>`;
   const mo = (id, v) => $(id)?.setAttribute("opacity", v);
   const nham = (co) => lich.classList.toggle("nham", co);
   function gio(ben, cho, thit) {
     const g = $("gio" + ben), kieu = cho ? (thit ? "thit" : "mu") : "";
     if (!g) return;
-    if ((g.dataset.kieu || "") !== kieu) { g.dataset.kieu = kieu; g.innerHTML = cho ? VeMeo.gio(Meo.chon, thit) : ""; $("chan" + ben).style.opacity = cho ? 0 : ""; }
+    if ((g.dataset.kieu || "") !== kieu) { g.dataset.kieu = kieu; g.innerHTML = cho ? VeMeo.gio(Meo.chon, thit, ben) : ""; $("chan" + ben).style.opacity = cho ? 0 : ""; }
     if (!cho) return;
     const [a, b] = VeMeo.VAI[ben], [x, y] = cho.map((v) => v.toFixed(1)), [vien, tay, ban] = g.children;
     for (const net of [vien, tay]) net.setAttribute("d", `M${a} ${b}L${x} ${y}`);
@@ -105,6 +108,15 @@ self.DongTac = (() => {
       return { dau: moc(p, [[0, [0, 0, 0]], [.18, [0, 3, 11 * this.b]], [.8, [0, 3, 11 * this.b]], [1, [0, 0, 0]]]).map((v, i) => v + (i === 2 && trong(p, .2, .8) ? Math.sin(p * 38) * 2.5 : 0)), mat: [0, 0] };
     } },
     // ---- phản ứng khi chạm ----
+    // trò đổi bằng xu: tay trái giữ xấp tiền, tay phải lật từng tờ sang bên
+    demtien: { ms: 5200, noi: ["Để mèo đếm coi…", "Tiền đâu, tiền đâu…"], xong() { Meo.noi("Đủ rồi nha!"); }, buoc(p) {
+      const r = moc(p, [[0, 0], [.08, 1], [.9, 1], [1, 0]]), n = trong(p, .1, .88) ? (p - .1) / .78 * 9 : p < .1 ? 0 : 9, t = n % 1, q = trong(p, .1, .88) ? moc(t, [[0, 0], [.55, 1], [1, 1]]) : 0;
+      const g = (b, x, y) => [NGHI[b][0] + (x - NGHI[b][0]) * r, NGHI[b][1] + (y - NGHI[b][1]) * r];
+      gio("T", g("T", 106, 194)); gio("P", g("P", 178 + 34 * Math.sin(Math.PI * Math.min(t / .8, 1)) * (n < 9 ? 1 : 0), 192 - 14 * q * (1 - q) * 4));
+      vat(TIEN, 0, 0); const v = $("vatLa"), bay = v?.querySelector(".to-tien"), xap = v?.querySelector(".xap-tien"), dem = v?.querySelector(".da-dem");
+      if (bay) { v.setAttribute("opacity", r.toFixed(2)); bay.setAttribute("transform", `translate(${(132 + 74 * q).toFixed(1)} ${(186 - 26 * Math.sin(Math.PI * q)).toFixed(1)}) rotate(${(-8 + 34 * q).toFixed(1)}) scale(${(1 - .5 * Math.sin(Math.PI * q)).toFixed(2)} 1)`); bay.setAttribute("opacity", n > 0 && n < 9 && t < .98 ? 1 : 0); xap.setAttribute("transform", `translate(132 ${(186 + n * .9).toFixed(1)})`); xap.setAttribute("opacity", n < 8.9 ? 1 : 0); dem.setAttribute("transform", `translate(206 ${(194 - n * .9).toFixed(1)})`); dem.setAttribute("opacity", n >= .55 ? 1 : 0); }
+      return { dau: [2 * Math.sin(p * 30) * r, 4 * r, (-4 + 7 * q) * r], mat: [(-.5 + 1.1 * q) * r, .9 * r], duoi: .5 * r };
+    } },
     haitay: { ms: 1900, noi: ["Đập hai tay!"], buoc(p) {
       if (p > .28 && !da.haitay) { da.haitay = true; Meo.tim(); }
       const di = (b, x) => moc(p, [[0, NGHI[b]], [.2, [x, 110]], [.28, [x, 94]], [.36, [x, 104]], [.44, [x, 94]], [.72, [x, 94]], [1, NGHI[b]]]);
@@ -136,7 +148,7 @@ self.DongTac = (() => {
     if (Meo.dangGoi) lich.classList.add("goi");
     for (const b of ["T", "P"]) { gio(b, null); const c = $("chan" + b); if (c) c.style.transform = ""; }
     ngap(0); mo("luoiMeo", 0); $("kinhMeo")?.removeAttribute("transform");
-    const v = $("vatLa"); if (v) { v.innerHTML = ""; delete v.dataset.la; }
+    const v = $("vatLa"); if (v) { v.innerHTML = ""; delete v.dataset.la; v.removeAttribute("opacity"); }
   }
   const DAU = ["ngap", "nghieng", "hatxi", "lecluoi"]; // chỉ dùng cái đầu, nên mèo đứng thử đồ cũng làm được
   function dien(ten, tiep) {
@@ -166,7 +178,7 @@ self.DongTac = (() => {
     const cho = phan.matches(".chan") ? "tay" : phan.matches(".duoi-meo") ? "duoi" : phan.matches(".minh") ? "lung" : "dau", luc = performance.now();
     const doDap = cho === choCu && luc - lucCham < 900; lucCham = luc; choCu = cho;
     if (doDap && nay) { if (cho === "dau") Meo.tim(); return; } // gãi liên tục thì cho diễn nốt trò đang dở
-    const i = luot[cho] = (luot[cho] ?? -1) + 1, ten = TRO[cho][i % TRO[cho].length];
+    const ds = cho === "tay" && self.ManHinh?.demTien ? ["demtien", ...TRO.tay] : TRO[cho], i = luot[cho] = (luot[cho] ?? -1) + 1, ten = ds[i % ds.length];
     if (ten === "dui") Meo.xoa(); else if (cho === "dau") Meo.tim();
     dien(ten === "dap" ? (phan.id === "chanT" ? "daptayT" : "daptayP") : ten);
   }
@@ -178,7 +190,7 @@ self.DongTac = (() => {
   function boc() {
     if (Meo.dang !== "nam") return DAU[Math.floor(Math.random() * DAU.length)];
     if (Meo.khuya) return Math.random() < .5 ? "ngap" : "duimat";
-    if (!bo.length) { bo = [...BO, ...(Meo.chon.kinh === "khong" ? [] : ["daykinh"])]; for (let i = bo.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bo[i], bo[j]] = [bo[j], bo[i]]; } }
+    if (!bo.length) { bo = [...BO, ...(["khong", "bitmat"].includes(Meo.chon.kinh) ? [] : ["daykinh"])]; for (let i = bo.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bo[i], bo[j]] = [bo[j], bo[i]]; } }
     return bo.pop();
   }
   function hen(ms) { clearTimeout(henTu); henTu = setTimeout(() => { if (!nay && Meo.roi) dien(boc()); else hen(1500); }, ms); }

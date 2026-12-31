@@ -37,7 +37,7 @@ function toNgay(thu) {
   return to;
 }
 
-const quenHet = () => { for (const k of ["da-boc", "cap-tiem", "dieu-uoc", "da-thuMo", "da-qua", "da-phieu", "da-que", "da-bi", "sn-2027-02-07", "xu-but", "do-but", "but-phep", "do-doi", "yeu-cau"]) nho.xoa(k); };
+const quenHet = () => { for (const k of ["da-boc", "cap-tiem", "dieu-uoc", "da-thuMo", "da-qua", "da-phieu", "da-que", "da-bi", "sn-2027-02-07", "xu-but", "do-but", "but-phep", "do-doi", "yeu-cau", "qua-nho", "qua-nho-xem", "man-chon"]) nho.xoa(k); ManHinh.quen(); };
 async function docThu() {
   const ds = await So.thu();
   // Máy thử: trước ngày đầu chỉ giữ tờ diễn tập, từ ngày đầu chỉ giữ tờ thật
@@ -58,7 +58,8 @@ function choBoc(to, xong) {
   const boc = () => {
     if (da) return;
     da = true;
-    to.classList.add("roi");
+    if (ManHinh.mayBay) ManHinh.bay(to); else to.classList.add("roi");
+    ManHinh.keu("xe");
     Meo.goi(false);
     Meo.thuong();
     setTimeout(() => { to.remove(); xong(); }, 780);
@@ -82,7 +83,17 @@ function choBoc(to, xong) {
 }
 
 // Menu dưới lịch: mục nào cũng chạm thẳng vào được, kể cả khi còn tờ chưa bóc
-const thayDo = () => { Meo.tam(null); TuDo.mo(async () => { await manLich(); Giau.sauThayDo(manLich); }); };
+const thayDo = (san) => { Meo.tam(null); TuDo.mo(async () => { await manLich(); Giau.sauThayDo(manLich); }, { quay: moQuay, ...san }); };
+async function moQuay() {
+  try { await Chung.tai("quayxu.js"); } catch { Meo.noi("Mạng yếu, thử lại nha"); return; }
+  QuayXu.mo(manLich, thayDo);
+}
+// Đồng xu ở góc trên lịch: còn bao nhiêu xu, chạm vào là tới quầy xu. Chấm đỏ khi có quà mở được mà chưa mở
+function veXu() {
+  const b = lich.querySelector(".nutxu") || lich.appendChild(nut("", moQuay, "nutxu")), moi = QuaNho.moi.length > 0 || (YeuCau.du && !YeuCau.daMo);
+  b.innerHTML = MENU.xu; b.append(String(ViXu.con)); b.classList.toggle("cham", moi);
+  b.setAttribute("aria-label", `Quầy xu, bạn có ${ViXu.con} xu${moi ? ", có quà mở được" : ""}`);
+}
 async function menu() {
   const m = the("nav", "menu"), thu = await HopThu.dem(), but = nho.doc("but-tin", null);
   m.setAttribute("aria-label", "Các mục");
@@ -93,7 +104,7 @@ async function menu() {
     if (so) b.append(the("i", "", String(so)));
     b.setAttribute("aria-label", doc ? `${ten}, ${doc}` : ten); m.append(b);
   };
-  muc(MENU.do, "Thay đồ", thayDo, { so: ViXu.con, doc: ViXu.con ? `${ViXu.con} xu` : "" });
+  muc(MENU.do, "Thay đồ", () => thayDo());
   muc(Tiem.icon, "Tiệm", () => Tiem.mo(manLich), { cham: Tiem.lenDoi, doc: Tiem.lenDoi ? "vừa lên đời" : "" });
   muc(MENU.so, "Tiết kiệm", () => Tiem.moSo(manLich));
   muc(HopThu.icon, "Hộp thư", () => HopThu.mo(manLich), { so: thu.moi, cham: HopThu.coMoiTang, doc: thu.moi ? `${thu.moi} lá chưa mở` : "" });
@@ -102,6 +113,7 @@ async function menu() {
   return m;
 }
 const MENU = {
+  xu: '<svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="#FFCB45" stroke="#E79E22" stroke-width="3"/><g fill="#C27A12"><ellipse cx="15" cy="18.500" rx="4.600" ry="3.700"/><circle cx="9.500" cy="14" r="1.900"/><circle cx="13" cy="10.800" r="1.900"/><circle cx="17.200" cy="10.800" r="1.900"/><circle cx="20.500" cy="14" r="1.900"/></g></svg>',
   do: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M16 7L4 15l5 9 5-3v21h20V21l5 3 5-9-12-8q-8 7-16 0z" fill="#FF8FAE"/><path d="M16 7q8 7 16 0l-3-1.500q-5 3.500-10 0z" fill="#E4557F"/><g fill="#fff"><circle cx="20" cy="24" r="2"/><circle cx="28" cy="24" r="2"/><circle cx="24" cy="31" r="2"/><circle cx="19" cy="37" r="2"/><circle cx="29" cy="37" r="2"/></g></svg>',
   so: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 14q-6 4-6 11v11a9 9 0 0 0 9 9h16a9 9 0 0 0 9-9V25q0-7-6-11z" fill="#DDF1F9" stroke="#9CCADD" stroke-width="2"/><path d="M7.500 29q8-4 16.500 0t16.500 0v7a8.500 8.500 0 0 1-8.500 8.500H16A8.500 8.500 0 0 1 7.500 36z" fill="#FFCB45"/><circle cx="17" cy="31" r="4.500" fill="#FFE08A" stroke="#E79E22" stroke-width="2"/><circle cx="29" cy="34" r="4.500" fill="#FFE08A" stroke="#E79E22" stroke-width="2"/><rect x="10" y="5" width="28" height="10" rx="4" fill="#2F8272"/><rect x="19" y="8.500" width="10" height="3" rx="1.500" fill="#12463C"/></svg>',
 };
@@ -114,6 +126,7 @@ async function danMon(to) {
   if (phieu.length) them(Phieu.VE, "Phiếu cào", () => Phieu.mo(phieu[0], manLich));
   const nay = que.find((x) => x.tu === ngay);
   if (nay) them(Que.NHO, "Rút quẻ", () => Que.mo(nay, manLich));
+  for (const id of QuaNho.moi) if (dan.children.length < 3) them(QuaNho.hinh(id), `${QuaNho.DS[id].ten}, dùng được rồi`, () => QuaNho.mo(id, manLich));
   if (dan.children.length < 3 && YeuCau.moi) them(YeuCau.hinh(), YeuCau.dong, () => YeuCau.mo(manLich));
   if (dan.children.length) to.append(dan);
 }
@@ -121,7 +134,7 @@ const laSinhNhat = (x) => x?.ngay.slice(5) === "02-07";
 
 let henSau;
 function sauDo(viec, ms) { clearTimeout(henSau); henSau = setTimeout(() => { if (!ban()) viec(); }, ms); }
-const ban = () => TuDo.dangMo || Phong.dangMo; // đang ở phòng khác thì đừng vẽ lại lịch
+const ban = () => TuDo.dangMo || Phong.dangMo || ManHinh.dangThu; // đang ở phòng khác thì đừng vẽ lại lịch
 
 // Tám với mèo: chỉ khi không còn tờ nào chờ bóc
 async function goiChat(hoi) {
@@ -133,11 +146,12 @@ const veBong = () => Chat.bongBong(goiChat, manLich, !lich.classList.contains("g
 async function manLich() {
   if (Vang.nay()) return Vang.mo(manLich);
   lich.classList.remove("gon");
+  ManHinh.thoi();
   Meo.goi(false);
   const ds = await docThu();
   navigator.clearAppBadge?.().catch(() => {});
   if (!ds.length) {
-    ViXu.nap(0, "");
+    ViXu.nap(0, ""); veXu();
     chong.replaceChildren(toBia());
     duoi.replaceChildren(await menu());
     veBong();
@@ -146,7 +160,7 @@ async function manLich() {
   // Tờ trên cùng là tờ bóc gần nhất. Lỡ mấy hôm thì bóc lần lượt từng tờ, không mất câu nào.
   const daBoc = nho.lay("da-boc") || "", i = ds.filter((x) => x.ngay <= daBoc).length;
   const tren = i ? toNgay(ds[i - 1]) : toBia();
-  ViXu.nap(i, i ? ds[i - 1].ngay : "");
+  ViXu.nap(i, i ? ds[i - 1].ngay : ""); veXu();
   Kho.ngay = i ? ds[i - 1].ngay : "";
   Meo.tam(laSinhNhat(ds[i - 1]) ? { mu: "sinhnhat" } : null);
   // Vừa bóc tờ sinh nhật (kể cả khi đang bóc bù) thì mở màn thổi nến, đến khi thổi xong mới thôi
@@ -304,6 +318,7 @@ async function chamMay(reg) {
 }
 
 // ---------- bắt đầu ----------
+ManHinh.ap(); // mặc lại gáy, giấy, cảnh đã chọn
 async function batDau() {
   if (trongAppKhac) return manMoSafari();
   if (laIOS && !laApp) return manThem();
@@ -327,7 +342,7 @@ async function batDau() {
 const goiKem = async (duong, x) => {
   try { const dk = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); return dk ? await goiMay(duong, { ...x, endpoint: dk.endpoint }) : { ma: 403 }; } catch { return { ma: 0 }; }
 };
-HopThu.noi(goiKem); YeuCau.noi(goiKem);
+HopThu.noi(goiKem); YeuCau.noi(goiKem); QuaNho.noi(goiKem);
 async function coTinBut() { chamCuoi = 0; await chamMay(await navigator.serviceWorker.ready); if (!ban() && HopThu.coMoi) Meo.noi("Có thư kìa!"); }
 async function moThang(mo) {
   if (mo !== "but" || Vang.nay()) return;
