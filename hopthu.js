@@ -18,6 +18,7 @@ const HopThu = (() => {
     const quay = () => mo(xong), them = e("div", "luoi");
     const o = (html, chu, viec) => { const b = e("button", "la"); b.type = "button"; b.innerHTML = html; b.append(e("span", "", chu)); b.onclick = viec; them.append(b); };
     if (Uoc.co) o(Uoc.hu(!Uoc.daMo, !Uoc.daMo), Uoc.daMo ? "Điều ước của bạn" : "Điều ước, mèo giữ", () => Uoc.xem(quay));
+    if (YeuCau.bat) o(YeuCau.hinh(), YeuCau.dong, () => YeuCau.mo(quay));
     for (const x of Kho.da("phieu")) o(Phieu.VE, x.chu, () => Phieu.mo(x, quay, true));
     const mach = await Giau.mach(), voiMeo = e("div", "luoi"), tin = nho.doc("but-tin", null);
     const muc = (html, chu, moi, viec) => { const b = e("button", moi ? "la comoi" : "la"); b.type = "button"; b.innerHTML = html; b.append(e("span", "", chu)); b.onclick = viec; voiMeo.append(b); };
@@ -59,7 +60,8 @@ const HopThu = (() => {
     h.scrollTo(0, 0);
   }
   return {
-    mo, moBut, moHop, moNhatKy,
+    mo, moBut, moHop, moNhatKy, HINH,
+    get coMoiCon() { const t = nho.doc("but-tin", null); return !!t && moiCon(t); },
     // app.js đưa cách gọi máy gửi; máy gửi báo thư mới nhất qua mỗi lần mở app
     noi(goi) { goiMay = goi; },
     nhanTin(vai, but) {
@@ -69,7 +71,7 @@ const HopThu = (() => {
       return true;
     },
     get coMoi() { const t = nho.doc("but-tin", null); return !!t && (moiCon(t) || moiTang(t)); },
-    get coMoiTang() { const t = nho.doc("but-tin", null); return !!t && moiTang(t) && !moiCon(t); },
+    get coMoiTang() { const t = nho.doc("but-tin", null); return !!t && moiTang(t); },
     async dem() { const { moi, mo: cu } = await danhSach(); return { moi: moi.length, tong: moi.length + cu.length + (Uoc.co ? 1 : 0) + Kho.da("phieu").length }; },
     icon: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M21 34h6v12h-6z" fill="#A9743F"/><path d="M6 20a10 10 0 0 1 10-10h16a10 10 0 0 1 10 10v16H6z" fill="#5AA9D6"/><path d="M6 20a10 10 0 0 1 20 0v16H6z" fill="#3E8FC4"/><path d="M11 21h10" stroke="#FFF3E0" stroke-width="3.500" stroke-linecap="round"/><path d="M34 22V6h8v6h-5" fill="none" stroke="#E8425A" stroke-width="3.500" stroke-linejoin="round" stroke-linecap="round"/></svg>',
   };

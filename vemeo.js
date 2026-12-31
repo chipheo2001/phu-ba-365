@@ -102,8 +102,12 @@ const VeMeo = (() => {
     bacha: { ten: "Bạc hà", mau: ["#BFE8D4", "#D8F3E6", "#83BFA3"] }, tim: { ten: "Oải hương", mau: ["#DCD0F7", "#EBE3FC", "#AC9BD4"] },
     nang: { ten: "Nắng chiều", mau: ["#FFD9A0", "#FFE8C4", "#DDA968"] },
   };
-  const LOAI = [["long", "Bộ lông", LONG], ["ao", "Quần áo", AO], ["mu", "Mũ nơ", MU], ["kinh", "Kính", KINH], ["co", "Vòng cổ", CO], ["khuyen", "Khuyên tai", KHUYEN], ["mat", "Màu mắt", MAT], ["nen", "Phông nền", NEN]];
-  const MAC_DINH = { long: "vang", mat: "nau", ao: "khong", mu: "khong", kinh: "khong", co: "khong", khuyen: "ngoc", nen: "troi" };
+  // ---------- đeo sau lưng, bạn nhỏ đứng cạnh: các món nằm trong domoi.js ----------
+  // sau lưng: dung = vẽ sau mèo đứng, nam = vẽ sau mèo nằm, phu = phủ lên lưng mèo nằm, truoc = phần vắt qua cổ. Bạn nhỏ: ve, gốc ở giữa chân
+  const SAU = { khong: { ten: "Không đeo" } }, BAN = { khong: { ten: "Đi một mình" } };
+  const LOAI = [["long", "Bộ lông", LONG], ["ao", "Quần áo", AO], ["mu", "Mũ nơ", MU], ["kinh", "Kính", KINH], ["co", "Vòng cổ", CO], ["khuyen", "Khuyên tai", KHUYEN], ["sau", "Sau lưng", SAU], ["ban", "Bạn nhỏ", BAN], ["mat", "Màu mắt", MAT], ["nen", "Phông nền", NEN]];
+  const MAC_DINH = { long: "vang", mat: "nau", ao: "khong", mu: "khong", kinh: "khong", co: "khong", khuyen: "ngoc", sau: "khong", ban: "khong", nen: "troi" };
+  const ban = (c, x, y, tl) => (BAN[c.ban]?.ve ? `<g class="ban-nho" transform="translate(${x} ${y}) scale(${tl})">${BAN[c.ban].ve()}</g>` : "");
 
   // ---------- ghép hình ----------
   const DAU = "M150 40C206 40 244 74 247 118C249 160 210 185 150 185C90 185 51 160 53 118C56 74 94 40 150 40Z";
@@ -176,34 +180,38 @@ const VeMeo = (() => {
   const LEN = `<circle r="17" fill="#FF7FA3"/><path d="M-15 -6Q0 -14 14 -8M-17 2Q0 -8 17 1M-13 10Q0 0 15 9M-6 -15Q-12 0 -4 16M6 -16Q12 0 5 16" fill="none" stroke="#E4557F" stroke-width="2.600" stroke-linecap="round"/>`;
   const haiTay = (c, p = "") => gac(c, p, "chanT", 0) + gac(c, p, "chanP", 122);
   function nam(c, p = "", tinh, ve) {
-    const L = LONG[c.long], A = AO[c.ao];
+    const L = LONG[c.long], A = AO[c.ao], S = SAU[c.sau] || {};
     let da = hinh("M130 50H350V180H130Z", A.vai || L.minh);
     if (A.vai) da += A.vaiHoa();
     else if (L.minhSoc) da += net("M252 56Q250 82 262 100M284 62Q280 92 294 112M314 84Q308 112 322 134", L.minhSoc, 11);
     else if (L.dom) da += bau(268, 78, 34, 24, L.dom[0]) + bau(326, 146, 30, 26, L.dom[1]);
     else if (L.vet) da += bau(300, 178, 44, 26, L.vet);
+    if (S.phu) da += S.phu();
     da += bau(150, 126, 108, 82, A.vai ? "#5B3117" : L.minhSoc || L.bongMinh || "#1E1A26", 'opacity=".28"');
-    return duoi(c, p, GOC.nam) + `<g class="minh"><clipPath id="${p}minh"><path d="${MINH}"/></clipPath><g clip-path="url(#${p}minh)">${da}</g></g>` +
-      hinh("M72 178Q74 140 150 140Q226 140 228 178Z", A.vai || L.minh) + (CO[c.co].ve ? CO[c.co].ve(true) : "") + dau(c, p, tinh, ve) + haiTay(c, p) + (p || tinh ? "" : '<g id="gioT"></g><g id="gioP"></g><g id="vatLa"></g>');
+    return (S.nam ? S.nam() : "") + duoi(c, p, GOC.nam) + `<g class="minh"><clipPath id="${p}minh"><path d="${MINH}"/></clipPath><g clip-path="url(#${p}minh)">${da}</g></g>` +
+      hinh("M72 178Q74 140 150 140Q226 140 228 178Z", A.vai || L.minh) + (S.truoc ? S.truoc(true) : "") + (CO[c.co].ve ? CO[c.co].ve(true) : "") + dau(c, p, tinh, ve) + haiTay(c, p) + ban(c, 23, 180, .92) + (p || tinh ? "" : '<g id="gioT"></g><g id="gioP"></g><g id="vatLa"></g>');
   }
   // dang (chỉ dùng cho ảnh chụp): T, P = đường tay từ vai qua các điểm tới bàn tay; truoc = những tay vẽ đè lên mặt;
   // chuV = tay giơ hai ngón; ve = nét mặt; nga = nghiêng đầu; nhay = nhảy lên; mon = đồ cầm trước bụng
+  // khop: để sẵn các nhóm rỗng (sauT, sauP, mon, nga, ban, truocT, truocP) cho sổ tiết kiệm tự vẽ tay và đầu theo từng khung hình
+  function tayDang(c, ben, diem, { chuV, to } = {}) {
+    const L = LONG[c.long], A = AO[c.ao], ch = L.chan || L.bung, ng = L.ngon || "#D9A77A";
+    const ds = [[ben === "T" ? 114 : 186, 198], ...diem], d = "M" + ds.map((q) => q.map((n) => +n.toFixed(1)).join(" ")).join("L"), [a, b] = ds.at(-2), [x, y] = ds.at(-1), g = Math.atan2(y - b, x - a) * 180 / Math.PI - 90;
+    const giua = (t) => `${(a + (x - a) * t).toFixed(1)} ${(b + (y - b) * t).toFixed(1)}`, vai = ds[0], ngan = `M${vai.join(" ")}L${(vai[0] + (ds[1][0] - vai[0]) * .4).toFixed(1)} ${(vai[1] + (ds[1][1] - vai[1]) * .4).toFixed(1)}`;
+    return net(d, "#5B3117", 33, 'stroke-opacity=".22"') + net(d, L.long, 29) + (A.phong ? bau(vai[0], vai[1] + 3, 21, 18, A.tay) : A.tay ? net(A.ngan ? ngan : "M" + [...ds.slice(0, -1).map((q) => q.map((n) => +n.toFixed(1)).join(" ")), giua(.72)].join("L"), A.tay, 34) : "") +
+      `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${g.toFixed(1)}) scale(${to ? 1.22 : 1})">${chuV ? net("M-5 6L-9 25M5 6L9 25", "#5B3117", 15, 'stroke-opacity=".22"') + net("M-5 6L-9 25M5 6L9 25", ch, 11.5) : ""}${tron(0, 2, 15.5, ch)}${chuV ? "" : net("M-5 9V15M5 9V15", ng, 3)}</g>`;
+  }
   function dung(c, p = "", tinh, boDau, dang) {
     const L = LONG[c.long], A = AO[c.ao], ch = L.chan || L.bung, ng = L.ngon || "#D9A77A";
     const chan0 = (x) => `<rect x="${x}" y="282" width="42" height="66" rx="20" fill="${A.quan || L.long}"/>` + hinh(`M${x} 326H${x + 42}V330A21 19 0 0 1 ${x} 330Z`, ch) + net(`M${x + 14} 338V344M${x + 28} 338V344`, ng, 3);
     const chan = (x) => (dang?.nhay ? `<g transform="rotate(${x < 150 ? 26 : -26} ${x + 21} 288)">${chan0(x)}</g>` : chan0(x));
-    const tayDang = (ben) => {
-      const ds = [[ben === "T" ? 114 : 186, 198], ...dang[ben]], d = "M" + ds.map((q) => q.join(" ")).join("L"), [a, b] = ds.at(-2), [x, y] = ds.at(-1), g = Math.atan2(y - b, x - a) * 180 / Math.PI - 90, v = dang.chuV === ben;
-      const giua = (t) => `${(a + (x - a) * t).toFixed(1)} ${(b + (y - b) * t).toFixed(1)}`, vai = ds[0], ngan = `M${vai.join(" ")}L${(vai[0] + (ds[1][0] - vai[0]) * .4).toFixed(1)} ${(vai[1] + (ds[1][1] - vai[1]) * .4).toFixed(1)}`;
-      return net(d, "#5B3117", 33, 'stroke-opacity=".22"') + net(d, L.long, 29) + (A.phong ? bau(vai[0], vai[1] + 3, 21, 18, A.tay) : A.tay ? net(A.ngan ? ngan : "M" + [...ds.slice(0, -1).map((q) => q.join(" ")), giua(.72)].join("L"), A.tay, 34) : "") +
-        `<g transform="translate(${x} ${y}) rotate(${g.toFixed(1)}) scale(${dang.truoc?.includes(ben) ? 1.22 : 1})">${v ? net("M-5 6L-9 25M5 6L9 25", "#5B3117", 15, 'stroke-opacity=".22"') + net("M-5 6L-9 25M5 6L9 25", ch, 11.5) : ""}${tron(0, 2, 15.5, ch)}${v ? "" : net("M-5 9V15M5 9V15", ng, 3)}</g>`;
-    };
-    const tay = (id) => dang ? (dang.truoc?.includes(id.at(-1)) ? "" : tayDang(id.at(-1))) : `<g class="chan" id="${p}${id}">` + ((s) => id === "chanP" ? lat(s) : s)(net("M114 198L82 246", L.long, 29) + tron(80, 249, 14.500, ch) + net("M74 255L71 260M82 257L81 262", ng, 3) + (A.phong ? bau(108, 202, 21, 18, A.tay) : A.tay ? net(A.ngan ? "M114 198L102 216" : "M114 198L88 237", A.tay, 34) : "")) + "</g>";
+    const S = SAU[c.sau] || {}, khop = dang?.khop, ve1 = (ben) => tayDang(c, ben, dang[ben], { chuV: dang.chuV === ben, to: dang.truoc?.includes(ben) });
+    const tay = (id) => khop ? `<g id="${p}sau${id.at(-1)}"></g>` : dang ? (dang.truoc?.includes(id.at(-1)) ? "" : ve1(id.at(-1))) : `<g class="chan" id="${p}${id}">` + ((s) => id === "chanP" ? lat(s) : s)(net("M114 198L82 246", L.long, 29) + tron(80, 249, 14.500, ch) + net("M74 255L71 260M82 257L81 262", ng, 3) + (A.phong ? bau(108, 202, 21, 18, A.tay) : A.tay ? net(A.ngan ? "M114 198L102 216" : "M114 198L88 237", A.tay, 34) : "")) + "</g>";
     const than = hinh(THAN, L.long) + (L.minhSoc ? net("M100 226Q112 226 118 232M97 252Q110 252 116 257M200 226Q188 226 182 232M203 252Q190 252 184 257", L.soc, 9) : "") + (L.dom ? bau(186, 270, 26, 34, L.dom[0], `clip-path="url(#${p}than)"`) + bau(104, 220, 20, 28, L.dom[1], `clip-path="url(#${p}than)"`) : "") + bau(150, 262, 34, 44, L.mat ? L.minh : L.bung);
     const bong = (nho) => bau(150, 349, nho ? 60 : 92, nho ? 7 : 10, "#4A2A17", 'opacity=".16"');
     const dauMeo = boDau ? "" : dang?.nga ? `<g transform="rotate(${dang.nga} 150 178)">${dau(c, p, tinh, dang.ve)}</g>` : dau(c, p, tinh, dang?.ve);
     const bayLen = dang?.nhay ? ['<g transform="translate(0 -16)">', "</g>"] : ["", ""];
-    return bong(dang?.nhay) + bayLen[0] + duoi(c, p, GOC.dung) + `<clipPath id="${p}than"><path d="${THAN}"/></clipPath><g class="nguoi">` + chan(104) + chan(154) + than + (A.ve ? A.ve(p) : "") + ((b) => b + lat(b))(net("M114 198L84 243", "#2A1408", A.tay && !A.ngan && !A.phong ? 43 : 38, `opacity=".14" clip-path="url(#${p}than)"`)) + tay("chanT") + tay("chanP") + (CO[c.co].ve ? CO[c.co].ve() : "") + (dang?.mon || "") + "</g>" + dauMeo + (dang?.truoc || []).map(tayDang).join("") + bayLen[1];
+    return bong(dang?.nhay) + bayLen[0] + (S.dung ? S.dung() : "") + duoi(c, p, GOC.dung) + `<clipPath id="${p}than"><path d="${THAN}"/></clipPath><g class="nguoi">` + chan(104) + chan(154) + than + (A.ve ? A.ve(p) : "") + ((b) => b + lat(b))(net("M114 198L84 243", "#2A1408", A.tay && !A.ngan && !A.phong ? 43 : 38, `opacity=".14" clip-path="url(#${p}than)"`)) + tay("chanT") + tay("chanP") + (S.truoc ? S.truoc() : "") + (CO[c.co].ve ? CO[c.co].ve() : "") + (dang?.mon || "") + "</g>" + (khop ? `<g id="${p}mon"></g><g id="${p}nga">${dauMeo}</g><g id="${p}ban"></g><g id="${p}truocT"></g><g id="${p}truocP"></g>` : dauMeo + (dang?.truoc || []).map(ve1).join("")) + bayLen[1] + (boDau || khop ? "" : ban(c, 284, 352, 1.12));
   }
   // nhìn từ sau lưng, vai vác tay nải: dùng cho ngày mèo bỏ nhà đi
   function lung(c) {
@@ -214,11 +222,11 @@ const VeMeo = (() => {
     const da = hinh("M40 30H260V190H40Z", L.long) + (L.dom ? hinh("M40 30H140Q146 88 104 104Q70 112 40 100Z", L.dom[0]) + hinh("M178 30H260V130Q214 120 196 92Q174 66 178 30Z", L.dom[1]) : "") + (L.soc ? net("M150 36V92M122 38Q124 64 131 80M178 38Q176 64 169 80M44 108Q66 107 82 116M46 134Q64 131 80 137M256 108Q234 107 218 116M254 134Q236 131 220 137", L.soc, 10) : "");
     const than = hinh(THAN, ao || L.long) + (["len", "vayhong", "congchua", "aodai"].includes(c.ao) ? A.ve("lung") : ao ? "" : (L.soc ? net("M112 214Q150 228 188 214M103 244Q150 260 197 244M100 276Q150 292 200 276", L.soc, 10) : "") + (L.dom ? bau(178, 262, 30, 38, L.dom[0], `clip-path="url(#lungthan)"`) : ""));
     const nai = `<g class="nai">${net("M222 262L262 82", "#8A5A33", 9)}${hinh("M262 74C244 60 234 48 240 40Q252 44 262 60Q272 44 286 42C290 50 280 62 264 74Z", "#D8394C")}${hinh("M262 62C300 62 318 92 312 122C306 150 284 160 262 160C240 160 218 150 212 122C206 92 224 62 262 62Z", "#E8505F")}${cham([[240, 92], [266, 84], [290, 100], [232, 122], [260, 116], [288, 132], [252, 144]], "#fff", 5.5)}</g>`;
-    return bau(150, 349, 84, 10, "#4A2A17", 'opacity=".2"') + chan(104, "t") + chan(154, "p") + `<clipPath id="lungthan"><path d="${THAN}"/></clipPath>${than}` +
+    return bau(150, 349, 84, 10, "#4A2A17", 'opacity=".2"') + chan(104, "t") + chan(154, "p") + `<clipPath id="lungthan"><path d="${THAN}"/></clipPath>${than}${SAU[c.sau]?.dung ? SAU[c.sau].dung() : ""}` +
       net("M114 200L88 246", A.tay || L.long, 32) + tron(85, 250, 15, ch) + nai + net("M186 200L212 232L222 250", A.tay || L.long, 32) + tron(222, 254, 16, ch) +
       `<g class="duoi-lung">${net("M150 300C150 334 214 340 224 306C232 276 204 262 214 236", L.duoi || L.minh, 25)}${net("M214 246Q210 240 214 236", L.mut || L.bung, 25)}</g>` +
       `<g class="dau-lung">${tai(tT)}${lat(tai(tP))}<clipPath id="lungdau"><path d="${DAU}"/></clipPath><g clip-path="url(#lungdau)">${da}</g>${MU[c.mu].ve ? MU[c.mu].ve() : ""}</g>`;
   }
   const KHUNG = { nam: "0 0 360 214", dung: "-20 -46 340 412" };
-  return { nam, dung, lung, dau, haiTay, gio, VAI, BUOM, LEN, duong, GOC, KHUNG, LOAI, MAC_DINH, NEN };
+  return { nam, dung, lung, dau, haiTay, gio, tayDang, VAI, BUOM, LEN, duong, GOC, KHUNG, LOAI, MAC_DINH, NEN, THAN, but: { net, hinh, tron, bau, lat, hoa, no, moc, cham, LUNG, TAM } };
 })();

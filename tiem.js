@@ -1,13 +1,14 @@
 "use strict";
-// Tiệm của Phú Bà: mỗi tờ lịch bóc được một xu, tiệm lớn dần theo các mốc trong năm.
+// Tiệm của Phú Bà: tiệm lớn theo tiền trong sổ tiết kiệm. Bỏ vào thì lên đời, lấy ra thì tụt theo tiền.
 const Tiem = (() => {
-  const MOC = [1, 50, 100, 150, 200, 250, 300, 350];
+  const MOC = [0, 2, 8, 18, 32, 50, 74, 100]; // phần trăm mục tiêu trong sổ tiết kiệm; với 500 triệu là 10, 40, 90, 160, 250, 370, 500 triệu
   const TEN = ["Gánh hàng rong", "Sạp vỉa hè", "Xe đẩy", "Tiệm nhỏ", "Tiệm hai gian", "Cửa hàng mặt phố", "Văn phòng", "Công ty Phú Bà"];
   const CAU = ["Mời vào, mời vào!", "Hôm nay đắt hàng ghê", "Khách quen, bớt 10%", "Thu tiền mỏi cả chân", "Sắp mở chi nhánh rồi"];
   const { e, nut } = Chung;
-  let so = 0, xu = 0, dem = 0;
+  let dem = 0;
   const { lay, ghi } = Chung.nho;
-  const cap = (n = so) => Math.max(0, MOC.filter((m) => n >= m).length - 1);
+  const muc = () => Number(lay("tk-muc") || 0); // tietkiem.js ghi: đã đạt bao nhiêu phần trăm. Số tiền thì không đem ra ngoài sổ.
+  const cap = (n = muc()) => Math.max(0, MOC.filter((m) => n >= m).length - 1);
 
   // ---------- bút vẽ ----------
   const D = 320; // mặt đất
@@ -84,23 +85,28 @@ const Tiem = (() => {
       noi.textContent = CAU[dem++ % CAU.length]; noi.classList.add("hien");
       clearTimeout(khung.hen); khung.hen = setTimeout(() => { khung.classList.remove("vui", "nhon"); noi.classList.remove("hien"); }, 1700);
     };
-    bang.append(e("h2", "", TEN[n]), e("p", "", `${xu} xu trong hũ`));
+    const so = muc(), chuaMo = lay("tk-muc") === null;
+    bang.append(e("h2", "", TEN[n]));
     if (sau) {
-      const con = sau - so, tl = (so - MOC[n]) / (sau - MOC[n]), v = e("div", "tiendo"), i = e("i");
+      const tl = (so - MOC[n]) / (sau - MOC[n]), v = e("div", "tiendo"), i = e("i");
       i.style.width = `${Math.max(3, tl * 100)}%`; v.append(i);
-      bang.append(v, e("p", "nho", `Còn ${con} ngày nữa lên ${TEN[n + 1]}`));
+      bang.append(v, e("p", "nho", chuaMo ? "Tiệm lớn theo sổ tiết kiệm. Mở sổ là bắt đầu." : `Sổ tiết kiệm được ${so < 1 && so > 0 ? "chưa tới 1" : Math.floor(so)}%, tới ${sau}% là lên ${TEN[n + 1]}`));
     } else bang.append(e("p", "nho", "Từ gánh hàng rong mà thành công ty rồi đó."));
     const ke = Qua.ke();
     if (ke) { bang.append(ke); h.classList.add("coke"); }
-    bang.append(nut("Về lịch", Phong.dong));
+    bang.append(nut("Mở sổ tiết kiệm", () => moSo(() => mo(xong))), nut("Quay lại", Phong.dong, "nhe"));
     h.append(khung, bang);
     if (cu >= 0 && n > cu) { Phong.phaoGiay(h); noi.textContent = "Lên đời rồi!"; noi.classList.add("hien"); khung.classList.add("vui"); setTimeout(() => { khung.classList.remove("vui"); noi.classList.remove("hien"); }, 2600); }
   }
+  // sổ tiết kiệm chỉ tải khi mở, để lúc mở app không nặng thêm
+  async function moSo(xong) {
+    try { await Chung.tai("tietkiem.css", "tietkiem.js"); }
+    catch { const h = Phong.mo("tiem", "Chưa mở được", xong); h.append(e("h2", "", "Chưa mở được sổ"), e("p", "", "Kiểm tra mạng rồi thử lại nha."), nut("Quay lại", Phong.dong)); return; }
+    TietKiem.mo(xong);
+  }
   return {
-    mo, TEN,
-    capNhat(ngay, soXu) { so = ngay; xu = soXu; },
-    get xu() { return xu; },
-    get lenDoi() { const cu = lay("cap-tiem"); return so > 0 && (cu === null || cap() > Number(cu)); },
+    mo, moSo, TEN, MOC, cap,
+    get lenDoi() { return cap() > Number(lay("cap-tiem") ?? 0); },
     icon: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 22h32v19a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3z" fill="#FFE3B8"/><path d="M27 29h8v15h-8z" fill="#B4583F"/><path d="M13 29h9v8h-9z" fill="#BFE6F2"/><path d="M5 8h38l2 11a5 5 0 0 1-10 1a5 5 0 0 1-9.500 0h-3a5 5 0 0 1-9.500 0A5 5 0 0 1 3 19z" fill="#F0566B"/><path d="M14 8h6v13a5 5 0 0 1-7-1zM28 8h6l1 12a5 5 0 0 1-7 1z" fill="#FFF8EF"/></svg>',
   };
 })();

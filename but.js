@@ -79,14 +79,14 @@ const OngBut = (() => {
 
   // ---------- đọc thư trả lời và nhận phép ----------
   const daNhan = (x) => nho.doc("but-phep", []).includes(x.id);
-  const tenPhep = (f) => f.loai === "xu" ? `${f.so} xu cho tiệm` : f.loai === "do" ? `${DO[f.do]?.[1] ?? "Món đồ"} cho mèo` : "Một phiếu cào";
+  const tenPhep = (f) => f.loai === "xu" ? `${f.so} xu đổi đồ cho mèo` : f.loai === "do" ? `${DO[f.do]?.[1] ?? "Món đồ"} cho mèo` : "Một phiếu cào";
   async function nhanPhep(x) {
     if (daNhan(x)) return "";
     const f = x.phep, co = nho.doc("do-but", []);
     let cau;
     if (f.loai === "phieu") { await So.catMon("phieu", [{ id: `but-${x.id}`, tu: "2000-01-01", chu: f.chu }]); cau = "Phiếu nằm trên tờ lịch rồi. Con ra cào đi."; }
     else if (f.loai === "do" && DO[f.do] && !co.includes(f.do)) { nho.ghi("do-but", JSON.stringify([...co, f.do])); Meo.mac({ [DO[f.do][0]]: f.do }); cau = `Mèo mặc liền rồi đó. Muốn đổi thì con vào phòng thay đồ.`; }
-    else { nho.ghi("xu-but", Number(nho.lay("xu-but") || 0) + (f.so || 10)); cau = "Xu vô hũ rồi. Con ghé tiệm coi đi."; }
+    else { nho.ghi("xu-but", Number(nho.lay("xu-but") || 0) + (f.so || 10)); cau = "Xu vô ví rồi. Con vào phòng thay đồ đổi món mới đi."; }
     nho.ghi("but-phep", JSON.stringify([...nho.doc("but-phep", []), x.id]));
     return cau;
   }

@@ -32,7 +32,7 @@ const HopBut = (() => {
     if (x.anh) g.append(AnhBut.xem(goi, x));
     const cu = la.filter((y) => y.tra === x.id).reverse().map((y) => { const c = e("article", "lathu tra"); c.append(e("p", "thua", `Bụt đã trả lời, ${ngay(y.luc)}`)); for (const d of y.chu.split("\n").filter(Boolean)) c.append(e("p", "", d)); if (y.anh) c.append(AnhBut.xem(goi, y, { go: true })); return c; });
     o.rows = 6; o.maxLength = 3000; o.placeholder = "Con à, bụt nghe rồi…"; o.value = nhap.chu || ""; o.setAttribute("aria-label", "Lời bụt");
-    phep.setAttribute("aria-label", "Ban phép"); phep.append(new Option("Không ban phép", ""), new Option("10 xu cho tiệm", "xu"), ...Object.entries(OngBut.DO).map(([ma, [, ten]]) => new Option(`Đồ cho mèo: ${ten}`, ma)), new Option("Phiếu của bạn (tự ghi)", "phieu")); phep.value = nhap.phep || "";
+    phep.setAttribute("aria-label", "Ban phép"); phep.append(new Option("Không ban phép", ""), new Option("10 xu đổi đồ cho mèo", "xu"), ...Object.entries(OngBut.DO).map(([ma, [, ten]]) => new Option(`Đồ cho mèo: ${ten}`, ma)), new Option("Phiếu của bạn (tự ghi)", "phieu")); phep.value = nhap.phep || "";
     phieu.placeholder = "Phiếu ghi gì? Ví dụ: 1 bữa cơm nhà"; phieu.maxLength = 60; phieu.value = nhap.phieu || ""; phieu.setAttribute("aria-label", "Nội dung phiếu"); phieu.hidden = phep.value !== "phieu";
     const cat = () => { phieu.hidden = phep.value !== "phieu"; nho.ghi(khoa, JSON.stringify({ chu: o.value, phep: phep.value, phieu: phieu.value })); };
     const anh = AnhBut.khung(`tra-${x.id}`, o, bao, cat);

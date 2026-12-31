@@ -1,0 +1,30 @@
+/* Sổ tiết kiệm. Chỉ tải khi mở sổ. */
+.tietkiem{gap:12px}
+.dautk{display:flex;align-items:center;gap:6px}.dautk h2{flex:1;padding-left:44px;overflow-wrap:anywhere}
+button.mat{flex:none;width:44px;height:44px;padding:8px;background:none;box-shadow:none;color:inherit}.mat svg{display:block;width:100%;height:100%}
+.phong.tietkiem .canh{cursor:default;margin-block:-4px -6px}
+.phong.tietkiem .canh svg{max-height:min(41dvh,370px);overflow:visible;pointer-events:none}
+.phong.tietkiem .canh .noi{top:-2px;right:auto;left:50%;transform:translateX(-50%) scale(0);transform-origin:50% 130%}.phong.tietkiem .canh .noi.hien{transform:translateX(-50%)}
+/* đang diễn thì khỏi thở, để tay chân không lệch nhau */
+.tietkiem .nguoi{animation:none}
+.tietkiem .bang{gap:9px;padding:14px 18px 15px}
+.sotien{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:0 8px;font-family:var(--tron)}
+.sotien b{font-size:clamp(25px,8.200vw,33px);font-weight:800;line-height:1.1;color:var(--la);white-space:nowrap}.sotien span{font-size:16px;font-weight:600;color:#7A5B47;white-space:nowrap}
+.tietkiem .tiendo{position:relative}.tietkiem .tiendo i{background:#3FA58F;transition:width .8s}.tietkiem .tiendo u{position:absolute;top:0;bottom:0;width:2px;background:#fff;opacity:.85}
+.tietkiem .tiemtk{font-family:var(--tron);font-weight:700;line-height:1.3}.tietkiem .bang p.nho{font-size:15px;line-height:1.35}
+.tietkiem button.rut{background:#fff;box-shadow:0 5px 0 var(--bong)}
+.dslan{display:flex;flex-direction:column;gap:8px}
+.lan{display:flex;align-items:center;gap:6px;background:#fff;color:var(--muc);border-radius:16px;padding:9px 6px 8px 14px;text-align:left}
+.lan div{flex:1;min-width:0}.lan b{display:block;font:800 18px/1.25 var(--tron);color:var(--la)}.lan.ra b{color:#A8541C}.lan span{display:block;font-size:14px;line-height:1.35;color:#7A5B47;overflow-wrap:anywhere}
+.lan button.nhe{flex:none;font-size:15px;padding:8px 10px;color:#7A5B47}.lan button.xoa{flex:none;width:auto;font-size:15px;padding:10px 14px 8px;border-radius:12px;background:var(--do);color:#fff;box-shadow:none}
+.tietkiem>button.nhe{margin-block:-6px}
+.nhac{background:#FFF0A8;color:var(--muc);border-radius:14px;padding:10px 14px}
+/* nhập tiền */
+.hangso{display:flex;gap:8px}.hangso input{flex:1;min-width:0;font-size:clamp(24px,8vw,30px)!important;font-variant-numeric:tabular-nums}
+button.khong3{flex:none;width:auto;padding:12px 14px 9px;font-size:18px;background:#fff;box-shadow:0 4px 0 var(--bong)}
+.docso{min-height:1.5em;font:700 18px/1.4 var(--tron)}
+.tietkiem .ghichu{font:500 17px/1.3 var(--chu);text-align:left}
+.formtk{display:flex;flex-direction:column;gap:10px;text-align:left}.formtk label span{display:block;font:700 16px/1.4 var(--tron);padding-left:4px}.formtk .docso{text-align:center;margin-top:-4px}
+select.matkhau{width:100%;font:700 19px/1.2 var(--tron);color:var(--muc);text-align:center;text-align-last:center;background:#fff;border:0;border-radius:18px;padding:15px 16px 12px;appearance:none;-webkit-appearance:none}
+@media (max-height:720px){.phong.tietkiem .canh svg{max-height:34dvh}}
+@media (orientation:landscape) and (max-height:520px){.phong.tietkiem .canh svg{max-height:62dvh}}
