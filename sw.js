@@ -1,6 +1,6 @@
 // Nhận thông báo mỗi sáng, cất lời nhắn vào máy và cho mở khi mất mạng.
 importScripts("config.js", "so.js");
-const VO = "vo-29"; // đổi bất kỳ tệp nào cũng phải tăng số này, không thì điện thoại giữ mãi bản cũ
+const VO = "vo-30"; // đổi bất kỳ tệp nào cũng phải tăng số này, không thì điện thoại giữ mãi bản cũ
 const MEO = "meo"; // tên mèo người dùng đặt, để thông báo gọi đúng tên
 const TEP = ["./", "style.css", "them.css", "anhbut.js", "but.js", "hopbut.js", "nhatky.js", "chung.js", "so.js", "vemeo.js", "meo.js", "dongtac.js", "tudo.js", "phong.js", "khoe.js", "qua.js", "phieu.js", "que.js", "giau.js", "uoc.js", "dangchup.js", "phukien.js", "dai4.js", "chat.js", "tiem.js", "hopthu.js", "sinhnhat.js", "vang.js", "app.js", "config.js", "manifest.webmanifest", "icons/icon-192.png",
   "fonts/baloo-2-latin-wght-normal.woff2", "fonts/baloo-2-vietnamese-wght-normal.woff2",
@@ -67,10 +67,16 @@ async function baoNhan(thu, hien) {
   await fetch(`${self.CAU_HINH.mayGui}/nhan`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ may: thu.may, endpoint: dk?.endpoint, ngay: thu.ngay, hien: kq }) });
 }
 
+// Gửi lại cùng một tờ: dọn cái cũ trước, vì iPhone không phải lúc nào cũng tự thay thông báo trùng nhãn
+async function donTrung(ngay) {
+  try { for (const cu of await self.registration.getNotifications()) if (cu.tag === ngay || cu.data?.ngay === ngay) cu.close(); } catch { /* máy không cho hỏi thì thôi */ }
+}
+
 // Mỗi việc chạy riêng: một việc bị treo thì các việc khác vẫn xong
 self.addEventListener("push", (e) => {
   e.waitUntil((async () => {
     const thu = docTin(e), ten = await Promise.race([tenMeo(), ngu(600, "Mèo")]); // không đọc được tin thì vẫn phải hiện thông báo
+    if (thu?.ngay) await Promise.race([donTrung(thu.ngay), ngu(600)]);
     const hien = self.registration.showNotification(thu?.tieuDe ? thu.tieuDe : thu?.bao ? `${ten} nhắn nè` : `${ten} có tờ mới nè!`, {
       body: thu?.bao ? thu.bao : thu?.dip ? `Hôm nay đặc biệt nha: ${thu.dip}.` : GOI[(thu?.so || 0) % GOI.length],
       icon: "icons/icon-192.png", lang: "vi",
