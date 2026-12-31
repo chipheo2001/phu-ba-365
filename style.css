@@ -126,7 +126,7 @@ input.matkhau::placeholder{color:#8A6A55;opacity:1}input.matkhau:focus-visible{o
 #canh{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;will-change:transform;animation:hienra .5s}
 @keyframes hienra{from{opacity:0}}
 #canh>*{position:absolute;inset:0}.nentroi{background:var(--tuong)}.nentroi.bien{background:linear-gradient(var(--tuong) 80px,#FFAF95 62%)}.dem .nentroi.bien{background:linear-gradient(var(--tuong),#4A5A9A)}
-#canh svg{display:block;width:100%;overflow:visible}#canh .tren{bottom:auto;height:calc(min(100vw,60dvh)*320/390)}#canh .duoi1{top:auto;height:calc(min(100vw,60dvh)*240/390)}
+#canh svg{display:block;width:100%;overflow:visible}#canh{--r:min(100vw,max(60dvh,34vw))}#canh .tren{bottom:auto;height:calc(var(--r)*320/390)}#canh .duoi1{top:auto;height:calc(var(--r)*240/390)}
 #canh .den{display:none}.dem #canh .den{display:block}.dem #canh .ngay{opacity:.55}.dem #canh .mattroi{display:none}
 .cocanh:not(.cophong,.thaydo) .nang{display:none}.cophong #canh,.thaydo #canh{visibility:hidden}
 .cocanh .duoi>p{background:var(--tuong);border-radius:99px;padding:5px 16px 4px}.cocanh .menu{background:#fffffff0}
