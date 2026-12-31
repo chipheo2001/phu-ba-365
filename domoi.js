@@ -38,28 +38,30 @@
   });
   // ---------- bạn nhỏ: gốc (0, 0) ở giữa hai chân, cao khoảng 60 ----------
   them("ban", {
-    gacon: { ten: "Gà con đi cùng", gia: 25, ve: () => bau(0, 0, 20, 4, "#4A2A17", 'opacity=".14"') + net("M-7 -6V-1M-7 -1H-12M-7 -1H-3M7 -6V-1M7 -1H2M7 -1H11", "#F08A24", 3) + bau(0, -25, 23, 22, "#FFD84F") + bau(0, -16, 15, 12, "#FFE98F") + hinh("M-21 -28Q-31 -20 -20 -13Q-13 -18 -14 -27ZM21 -28Q31 -20 20 -13Q13 -18 14 -27Z", "#F5BE2E") + net("M-4 -46Q-6 -54 -1 -52M1 -47Q3 -57 7 -52", "#F5BE2E", 3.5) + tron(-8, -31, 3.2, "#3E2012") + tron(8, -31, 3.2, "#3E2012") + tron(-7, -32.2, 1.1, "#fff") + tron(9, -32.2, 1.1, "#fff") + hinh("M-5 -26Q0 -30 5 -26Q0 -19 -5 -26Z", "#F08A24") + bau(-14, -25, 4, 2.6, "#FF9A7A", 'opacity=".7"') + bau(14, -25, 4, 2.6, "#FF9A7A", 'opacity=".7"') },
+    gacon: { ten: "Gà con đi cùng", gia: 25, dinh: [0, -46, .85], noi: ["Chíp chíp!", "Chíp?", "Chíp chíp chíp"], tieng: "chip", ve: () => bau(0, 0, 20, 4, "#4A2A17", 'opacity=".14"') + net("M-7 -6V-1M-7 -1H-12M-7 -1H-3M7 -6V-1M7 -1H2M7 -1H11", "#F08A24", 3) + bau(0, -25, 23, 22, "#FFD84F") + bau(0, -16, 15, 12, "#FFE98F") + hinh("M-21 -28Q-31 -20 -20 -13Q-13 -18 -14 -27ZM21 -28Q31 -20 20 -13Q13 -18 14 -27Z", "#F5BE2E") + net("M-4 -46Q-6 -54 -1 -52M1 -47Q3 -57 7 -52", "#F5BE2E", 3.5) + tron(-8, -31, 3.2, "#3E2012") + tron(8, -31, 3.2, "#3E2012") + tron(-7, -32.2, 1.1, "#fff") + tron(9, -32.2, 1.1, "#fff") + hinh("M-5 -26Q0 -30 5 -26Q0 -19 -5 -26Z", "#F08A24") + bau(-14, -25, 4, 2.6, "#FF9A7A", 'opacity=".7"') + bau(14, -25, 4, 2.6, "#FF9A7A", 'opacity=".7"') },
   });
 })();
 
-// Ví xu: mỗi tờ lịch bóc được một xu, cộng xu bụt ban và xu bù ngày mèo đi vắng, trừ những món đã đổi. Sổ chỉ ghi món nào đổi giá bao nhiêu, số dư thì tính ra.
+// Ví xu: mỗi tờ lịch bóc được một xu, cộng xu bụt ban và xu bù ngày mèo đi vắng, trừ những món đã đổi. Sổ chỉ ghi món nào đổi giá bao nhiêu, lúc đang ở tờ nào (luc), số dư thì tính ra.
 const ViXu = (() => {
   const { nho } = Chung;
-  let kiem = 0;
-  const daDoi = () => nho.doc("do-doi", []), ma = (loai, mon) => `${loai}/${mon}`;
+  let kiem = 0, den = "", tang = () => false; // tang: món được tặng khi xé lịch (quaxe.js)
+  const daDoi = () => nho.doc("do-doi", []), ma = (loai, mon) => VeMeo.LOAI.find((l) => l[0] === loai)?.[2][mon]?.theo || `${loai}/${mon}`; // món đi kèm thì tính theo bộ của nó
   const con = () => Math.max(0, kiem - daDoi().reduce((t, x) => t + x.gia, 0));
   // 1 xu bù sau mỗi ngày mèo đi vắng, vì những ngày đó không có tờ để bóc: 361 tờ + 4 ngày = 365 xu đúng tờ cuối
   const bu = (ngay) => (self.CAU_HINH.ngayVang || []).filter((x) => x < ngay).length;
   return {
     // app.js báo mỗi lần vẽ lịch: đã bóc bao nhiêu tờ, tờ cuối là ngày nào
-    nap(soTo, ngay) { kiem = soTo ? soTo + bu(ngay) + Number(nho.lay("xu-but") || 0) : 0; },
+    nap(soTo, ngay) { den = ngay; kiem = soTo ? soTo + bu(ngay) + Number(nho.lay("xu-but") || 0) : 0; },
     get con() { return con(); }, // xu còn để đổi đồ
     get kiem() { return kiem; }, // xu đã kiếm từ đầu, đổi đồ không làm giảm: dùng cho món đặc biệt 365 xu
-    co: (loai, mon) => daDoi().some((x) => x.ma === ma(loai, mon)),
+    get den() { return den; }, // tờ cuối đã bóc
+    noi(f) { tang = f; },
+    co: (loai, mon) => { const m = ma(loai, mon); return daDoi().some((x) => x.ma === m) || tang(m); },
     doi(loai, mon, gia) {
       if (this.co(loai, mon)) return true;
       if (con() < gia) return false;
-      nho.ghi("do-doi", JSON.stringify([...daDoi(), { ma: ma(loai, mon), gia }]));
+      nho.ghi("do-doi", JSON.stringify([...daDoi(), { ma: ma(loai, mon), gia, luc: den }]));
       return this.co(loai, mon); // máy không cho lưu thì coi như chưa đổi
     },
   };

@@ -37,7 +37,7 @@ function toNgay(thu) {
   return to;
 }
 
-const quenHet = () => { for (const k of ["da-boc", "cap-tiem", "dieu-uoc", "da-thuMo", "da-qua", "da-phieu", "da-que", "da-bi", "sn-2027-02-07", "xu-but", "do-but", "but-phep", "do-doi", "yeu-cau", "qua-nho", "qua-nho-xem", "man-chon"]) nho.xoa(k); ManHinh.quen(); };
+const quenHet = () => { for (const k of ["da-boc", "cap-tiem", "dieu-uoc", "da-thuMo", "da-qua", "da-phieu", "da-que", "da-bi", "sn-2027-02-07", "xu-but", "do-but", "but-phep", "do-doi", "yeu-cau", "qua-nho", "qua-nho-xem", "man-chon", "qua-xe"]) nho.xoa(k); ManHinh.quen(); };
 async function docThu() {
   const ds = await So.thu();
   // Máy thử: trước ngày đầu chỉ giữ tờ diễn tập, từ ngày đầu chỉ giữ tờ thật
@@ -128,7 +128,7 @@ async function danMon(to) {
   if (nay) them(Que.NHO, "Rút quẻ", () => Que.mo(nay, manLich));
   for (const id of QuaNho.moi) if (dan.children.length < 3) them(QuaNho.hinh(id), `${QuaNho.DS[id].ten}, dùng được rồi`, () => QuaNho.mo(id, manLich));
   if (dan.children.length < 3 && YeuCau.moi) them(YeuCau.hinh(), YeuCau.dong, () => YeuCau.mo(manLich));
-  if (dan.children.length) to.append(dan);
+  if (dan.children.length) to.append(dan); else QuaXe.treo(to); // mỗi tờ một món thôi: đang có món khác thì quà mới đợi
 }
 const laSinhNhat = (x) => x?.ngay.slice(5) === "02-07";
 
@@ -357,7 +357,7 @@ async function henGiau(moApp) {
   voNhieu = Math.max(voNhieu, con);
   clearTimeout(henMo);
   henMo = setTimeout(() => {
-    if (ban() || daTinh || !Giau.daBocHet()) return;
+    if (ban() || daTinh || !Giau.daBocHet() || QuaXe.dangCho) return; // tờ này có quà rồi thì lời nhắn giấu để hôm khác
     daTinh = true;
     Giau.lucMo(manLich, voNhieu);
     voNhieu = 0;

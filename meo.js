@@ -84,7 +84,7 @@ const Meo = (() => {
   // chạm chỗ nào diễn trò chỗ đó; đang ngủ thì dậy đã
   $("meo").addEventListener("pointerdown", (ev) => {
     const ban = ev.target.closest?.(".ban-nho"), cho = ev.target.closest?.(".dau-meo,.chan,.duoi-meo,.minh"), D = self.DongTac;
-    if (ban) { chay(ban, "nhun"); self.ManHinh?.keu("chip"); noiCau(["Chíp chíp!", "Chíp?", "Chíp chíp chíp"][lan++ % 3]); return; } // bạn nhỏ chỉ nhúc nhích khi chạm
+    if (ban) { const b = VeMeo.LOAI.find((l) => l[0] === "ban")[2][{ ...chon, ...tamThoi }.ban]; chay(ban, "nhun"); if (b.tieng) self.ManHinh?.keu(b.tieng); noiCau(b.noi[lan++ % b.noi.length]); return; } // bạn nhỏ chỉ nhúc nhích khi chạm
     self.ManHinh?.keu("meo");
     if (dang !== "nam" || !cho || !D || tinh.matches) return xoa();
     const vuaNgu = ngu();

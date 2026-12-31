@@ -212,6 +212,8 @@ body.cophong{overflow:hidden}body.cophong main{visibility:hidden}body.cophong ma
 .mondan{pointer-events:auto;grid-column:2}.mondan:nth-child(2){grid-area:1/1}
 button.mondan{--s:max(50px,calc(68*var(--d)));width:var(--s);height:var(--s);padding:6px;border-radius:50%;background:#FFF1DD;box-shadow:0 3px 0 #EBCFAE;animation:moc .5s cubic-bezier(.3,1.7,.5,1) both,lung 2.2s .6s ease-in-out infinite}
 .mondan svg{display:block;width:100%;height:100%}
+/* quà rải theo tờ: hiện một lần rồi đứng yên, không lắc lư giành mắt với lời nhắn */
+button.mondan.quaxe{background:#D3EEF8;box-shadow:0 3px 0 #A3CFE0;animation:moc .5s cubic-bezier(.3,1.7,.5,1) both}button.mondan.quaxe.yen{animation:none}
 @keyframes moc{from{transform:scale(0)}}
 /* quà mèo tha về */
 .goi-qua{transform-box:fill-box;transform-origin:50% 90%;animation:lac2 1.1s ease-in-out infinite}
@@ -350,6 +352,7 @@ body.thaydo .duoi{display:none}
 .vixu,.tudo .ten button.vixu{flex:none;align-self:center;width:auto;box-shadow:none;background:var(--vang);color:#6B3E0A;border-radius:99px;padding:8px 12px 5px;font:800 16px/1.2 var(--tron)}
 .o svg{width:100%;height:68px;display:block;border-radius:12px}.o .bong-tai{animation:none}
 .o i{display:block;width:60px;height:60px;margin:4px;border-radius:50%}
+.conban{background:none;border:3px dashed #E4CDB8;color:#7A5B47;justify-content:center}.conban b{font:800 34px/1 var(--tron);color:#D9B892}
 .khoe{display:flex;gap:10px;padding:8px 16px 14px;flex:none}
 .khoe button{font-size:17px;padding:12px 8px 9px;border-radius:16px;box-shadow:0 4px 0 var(--cam-dam)}
 .khoe button.phoi{background:#F6E7D7;box-shadow:0 4px 0 #DCC3A9}

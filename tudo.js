@@ -4,18 +4,29 @@ const TuDo = (() => {
   const { $, e, nut } = Chung, hop = $("tudo"), lich = $("lich");
   const KHEN = ["Xinh chưa?", "Hợp ghê!", "Sang quá!", "Mê luôn~", "Chuẩn phú bà!"];
   // khung nhìn của ô chọn: phóng vào đúng chỗ món đồ
-  const KHUNG = { long: "36 4 228 190", ao: "28 158 252 200", mu: "36 -44 228 190", kinh: "44 62 212 118", co: "76 130 148 122", khuyen: "176 20 92 82", vo: "44 226 212 134", duoi: "176 176 116 98", sau: "-24 40 348 324", ban: "-36 -64 72 72", mat: "72 92 156 62" };
+  const KHUNG = { long: "36 4 228 190", ao: "28 158 252 200", mu: "36 -44 228 190", kinh: "44 62 212 118", co: "76 130 148 122", khuyen: "176 20 92 82", vo: "44 226 212 134", duoi: "176 176 116 98", sau: "-24 40 348 324", ban: "-36 -70 72 78", mat: "72 92 156 62" };
   let loai = "long", xong, quay, mo = false, dem = 0, thu = null; // thu: món đang mặc thử, chưa đổi xu
 
-  // món bụt ban thì phải nhận rồi mới có; áo của bụt thì không ai mặc được
-  const coDo = ([ma, mon]) => !mon.an && (!mon.khoa || Chung.nho.doc("do-but", []).includes(ma));
+  // món bụt ban, bạn nhỏ tới khi xé lịch thì phải nhận rồi mới có; áo của bụt thì không ai mặc được
+  const coDo = ([ma, mon]) => !mon.an && (!mon.xe || ViXu.co("ban", ma)) && (!mon.khoa || Chung.nho.doc("do-but", []).includes(ma));
   const chuaDoi = (k, [ma, mon]) => !!mon.gia && !ViXu.co(k, ma);
   const khen = () => KHEN[dem++ % KHEN.length];
   const danhMuc = () => VeMeo.LOAI.find((l) => l[0] === loai);
 
-  // hình một món trên con mèo đang có, dùng cho kệ đồ và quầy xu
-  function hinh(k, ma, p) {
+  // mặc áo theo bộ: món đi kèm của bộ cũ thì cởi ra, chỗ nào đang trống thì đeo món đi kèm của bộ mới
+  function macBo(k, ma, noi) {
+    const moi = { [k]: ma };
+    if (k === "ao") {
+      const D = VeMeo.LOAI.find((l) => l[0] === "ao")[2], cu = Meo.chon;
+      for (const [o, m] of Object.entries(D[cu.ao].bo || {})) if (cu[o] === m) moi[o] = "khong";
+      for (const [o, m] of Object.entries(D[ma].bo || {})) if ((moi[o] ?? cu[o]) === "khong") moi[o] = m;
+    }
+    Meo.mac(moi, noi);
+  }
+  // hình một món trên con mèo đang có, dùng cho kệ đồ và quầy xu. ca = vẽ mèo mặc đủ cả bộ; "gan" = lại gần, cho miếng dán nhỏ
+  function hinh(k, ma, p, ca) {
     const c = { ...Meo.chon, [k]: ma }, mon = VeMeo.LOAI.find((l) => l[0] === k)[2][ma];
+    if (ca && mon.bo) return `<svg viewBox="${ca === "gan" ? "24 -36 252 300" : "-34 -34 368 392"}" aria-hidden="true">${VeMeo.dung({ ...VeMeo.MAC_DINH, long: c.long, mat: c.mat, khuyen: "khong", [k]: ma, ...mon.bo }, p, true)}</svg>`;
     if (k === "nen") return `<i style="background:linear-gradient(115deg,${mon.mau[0]} 48%,${mon.mau[1]} 48%)"></i>`;
     if (k !== "mu" && k !== "long") c.mu = "khong";
     if (k !== "sau") c.sau = "khong";
@@ -34,14 +45,15 @@ const TuDo = (() => {
       o.type = "button"; o.innerHTML = hinh(k, ma, `o${i}`);
       o.append(e("span", "", mon.ten));
       const gia = chuaDoi(k, [ma, mon]);
-      if (gia) { o.append(e("b", "gia", `${mon.gia} xu`)); o.classList.add("khoa"); }
-      o.setAttribute("aria-pressed", thu ? thu.k === k && thu.ma === ma : Meo.chon[k] === ma);
+      if (gia) { o.append(e("b", "gia", `${mon.bo || mon.theo ? "Bộ " : ""}${mon.gia} xu`)); o.classList.add("khoa"); }
+      o.setAttribute("aria-pressed", thu ? (thu.k === k && thu.ma === ma) || thu.mon.bo?.[k] === ma : Meo.chon[k] === ma);
       o.onclick = () => {
-        if (gia) macThu(k, ma, mon); else { thoiThu(); Meo.mac({ [k]: ma }, khen()); }
+        if (gia) macThu(k, ma, mon); else { thoiThu(); macBo(k, ma, khen()); }
         for (const x of ke.children) x.setAttribute("aria-pressed", x === o);
       };
       return o;
     }));
+    if (k === "ban" && QuaXe.conBan()) { const o = e("div", "o conban"); o.append(e("b", "", "?"), e("span", "", `Còn ${QuaXe.conBan()} bạn, xé lịch là gặp`)); ke.append(o); }
     ke.scrollTop = giuCuon ? cu : 0;
   }
   // ---------- đổi xu: mặc thử trước, ưng rồi mới đổi ----------
@@ -51,15 +63,15 @@ const TuDo = (() => {
     if (!d) return;
     if (!thu) { d.replaceChildren(nut("Phối ngẫu nhiên", ngauNhien, "phoi"), nut("Chụp ảnh", () => Dai4.mo(chup))); return; }
     const { k, ma, mon } = thu, thieu = mon.gia - ViXu.con;
-    const doi = nut(thieu > 0 ? `Còn thiếu ${thieu} xu` : `Đổi ${mon.gia} xu`, () => {
+    const doi = nut(thieu > 0 ? `Còn thiếu ${thieu} xu` : `Đổi ${mon.gia} xu${mon.bo ? " cả bộ" : ""}`, () => {
       if (!ViXu.doi(k, ma, mon.gia)) { doi.textContent = "Chưa đổi được, thử lại nha"; return; }
-      thu = null; Meo.tam(null); Meo.mac({ [k]: ma }, "Của mèo rồi nha!"); Meo.thuong();
+      thu = null; Meo.tam(null); Meo.mac({ [k]: ma, ...mon.bo }, "Của mèo rồi nha!"); Meo.thuong();
       veXu(); veDuoi(); veKe(true);
     });
     doi.disabled = thieu > 0;
     d.replaceChildren(nut("Thôi", () => { thoiThu(); veKe(true); }, "phoi"), doi);
   }
-  function macThu(k, ma, mon) { thu = { k, ma, mon }; Meo.tam({ [k]: ma }); Meo.noi(mon.gia > ViXu.con ? "Mặc thử thôi nha" : "Đổi không nè?"); veDuoi(); }
+  function macThu(k, ma, mon) { if (mon.theo) { [k, ma] = mon.theo.split("/"); mon = VeMeo.LOAI.find((l) => l[0] === k)[2][ma]; } thu = { k, ma, mon }; Meo.tam({ [k]: ma, ...mon.bo }); Meo.noi(mon.gia > ViXu.con ? "Mặc thử thôi nha" : "Đổi không nè?"); veDuoi(); }
   function thoiThu() { if (!thu) return; thu = null; Meo.tam(null); veDuoi(); }
   function chonLoai(k) {
     thoiThu();
@@ -104,7 +116,7 @@ const TuDo = (() => {
     if (im !== true) xong();
   }
   return {
-    hinh,
+    hinh, macBo,
     get dangMo() { return mo; },
     // san: { quay } cách sang quầy xu, { k, ma } mở sẵn đúng món vừa chọn ở quầy
     mo(luc, san = {}) {
@@ -126,7 +138,7 @@ const TuDo = (() => {
       Meo.dung(true);
       veDuoi();
       chonLoai(san.k || loai);
-      if (san.ma) { const mon = danhMuc()[2][san.ma]; if (chuaDoi(san.k, [san.ma, mon])) macThu(san.k, san.ma, mon); else Meo.mac({ [san.k]: san.ma }, khen()); veKe(); hop.querySelector('.ke [aria-pressed="true"]')?.scrollIntoView({ block: "nearest" }); }
+      if (san.ma) { const mon = danhMuc()[2][san.ma]; if (chuaDoi(san.k, [san.ma, mon])) macThu(san.k, san.ma, mon); else macBo(san.k, san.ma, khen()); veKe(); hop.querySelector('.ke [aria-pressed="true"]')?.scrollIntoView({ block: "nearest" }); }
       scrollTo(0, 0);
     },
   };

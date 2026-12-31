@@ -17,6 +17,11 @@ const QuayXu = (() => {
     mua: canh("#FFE3CF", `${k("M20 0V16", "#8A5A33", 2)}${bau(20, 26, 13, 10, "#D8394C")}${o(15, 34, 10, 4, "#FFCB45")}${t(58, 24, 15, "#FFF1C9", 'stroke="#F2CE72" stroke-width="2"')}${p("M80 70H88V62H98L84 40H90L79 22L68 40H74L60 62H72V70Z", "#37906A")}${t(76, 50, 2.5, "#FFCB45")}${t(84, 58, 2.500, "#E8505F")}${o(16, 48, 24, 24, "#4F8F52", 3)}${k("M24 48V72M32 48V72M16 56H40M16 64H40", "#F3E3B0", 1.8)}`),
   };
   const MEO = [["vo", "cocach"], ["duoi", "nochuong"], ["mu", "baohiem"], ["kinh", "bitmat"], ["ao", "dobo"], ["ao", "baba"], ["sau", "choang"], ["tro", "demtien"], ["ban", "gacon"], ["long", "vangkim"]];
+  const BO = [
+    ["Cổ trang", [["ao", "nhatbinh"], ["ao", "aotac"], ["ao", "giaolinh"], ["ao", "quantrang"], ["ao", "hiepkhach"]]],
+    ["Hiện đại", [["ao", "caro"], ["ao", "ngudoi"], ["ao", "leonui"], ["ao", "mangto"], ["ao", "tapde"]]],
+    ["Mũ thú", [["mu", "capyquyt"], ["mu", "vitvang"], ["mu", "gautruc"], ["mu", "khunglong"]]],
+  ];
   const MAN = [["gay", "hoanhi"], ["giay", "oly"], ["xe", "maybay"], ["tieng", "co"], ["canh", "phoco"], ["canh", "bien"], ["canh", "mua"]];
   const laMan = (k1) => !!ManHinh.MON[k1], mon = (k1, ma) => (laMan(k1) ? ManHinh.MON[k1][ma] : VeMeo.LOAI.find((l) => l[0] === k1)[2][ma]);
   const co = (k1, ma) => (laMan(k1) ? ManHinh.co(k1, ma) : ViXu.co(k1, ma)), dang = (k1, ma) => (laMan(k1) ? ManHinh.dang(k1, ma) : Meo.chon[k1] === ma);
@@ -29,7 +34,7 @@ const QuayXu = (() => {
     const di = (f) => { tiep = f; Phong.dong(); };
     function o1([k1, ma], i) {
       const m = mon(k1, ma), b = e("button", "o"), so = co(k1, ma), dung = so && dang(k1, ma);
-      b.type = "button"; b.innerHTML = laMan(k1) ? HINH[ma] : TuDo.hinh(k1, ma, `q${i}`);
+      b.type = "button"; b.innerHTML = laMan(k1) ? HINH[ma] : TuDo.hinh(k1, ma, `q${i}`, true);
       b.append(e("span", "", m.tenDai || m.ten), e("b", so ? "gia co" : m.gia > ViXu.con ? "gia thieu" : "gia", so ? (dung ? "Đang dùng" : "Đã có") : `${m.gia} xu`));
       b.onclick = () => {
         if (!laMan(k1)) return di(() => thayDo({ k: k1, ma }));
@@ -45,17 +50,17 @@ const QuayXu = (() => {
       g.append(e("b", "", ten), v, e("span", "", chu || `${Math.min(ViXu.kiem, can)}/${can} xu`)); b.append(g); b.onclick = viec; return b;
     }
     function veLai() {
-      const cu = h.scrollTop, dauTrang = e("div", "dauxu"), soCo = [...MEO, ...MAN].filter(([k1, ma]) => co(k1, ma)).length;
+      const cu = h.scrollTop, dauTrang = e("div", "dauxu"), TAT = [...MEO, ...BO.flatMap(([, ds]) => ds), ...MAN], soCo = TAT.filter(([k1, ma]) => co(k1, ma)).length;
       dauTrang.append(e("h2", "", "Quầy xu"), e("span", "vixu", `${ViXu.con} xu`));
       const quaDs = Object.entries(QuaNho.DS).map(([id, q]) => qua(QuaNho.hinh(id), q.ten, q.can, () => di(() => QuaNho.mo(id, lai)), QuaNho.daGui(id) ? QuaNho.dong(id) : QuaNho.du(id) ? "Mở được rồi" : ""));
       const treoCanh = ManHinh.MON.canh, cat = Object.keys(treoCanh).some((ma) => ManHinh.dang("canh", ma)) ? [nut("Gỡ cảnh, về tường trơn", () => { ManHinh.bat("canh", ""); veLai(); }, "nhe")] : [];
-      h.replaceChildren(dauTrang, e("p", "nho", soCo ? `Mỗi tờ lịch được 1 xu. Bạn có ${soCo}/${MEO.length + MAN.length} món.` : "Mỗi tờ lịch được 1 xu. Món nào cũng thử trước được."),
-        e("h2", "muc", "Cho mèo"), ke(MEO, 0), e("h2", "muc", "Cho lịch và màn hình"), ke(MAN, 20), ...cat,
+      h.replaceChildren(dauTrang, e("p", "nho", `Mỗi tờ lịch được 1 xu, lâu lâu xé trúng tờ có quà. ${soCo ? `Bạn có ${soCo}/${TAT.length} món.` : "Món nào cũng thử trước được."}`),
+        e("h2", "muc", "Cho mèo"), ke(MEO, 0), ...BO.flatMap(([ten, ds], i) => [e("h2", "muc", ten), ke(ds, 40 + i * 10)]), e("h2", "muc", "Cho lịch và màn hình"), ke(MAN, 20), ...cat,
         e("h2", "muc", "Quà theo xu đã kiếm"), e("p", "nho", "Đổi đồ ở trên không làm giảm số này."), ...quaDs, qua(YeuCau.hinh(), YeuCau.daMo ? YeuCau.dong : "Hộp quà", YeuCau.CAN, () => di(() => YeuCau.mo(lai)), YeuCau.daMo ? "Của bạn rồi" : YeuCau.du ? "Mở được rồi" : ""), day);
       h.scrollTop = cu;
     }
     day.append(nut("Về lịch", () => { cuon = 0; Phong.dong(); }));
     veLai(); h.scrollTop = cuon;
   }
-  return { mo, MEO, MAN };
+  return { mo, MEO, BO, MAN, HINH };
 })();
