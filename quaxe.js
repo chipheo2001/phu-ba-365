@@ -28,36 +28,48 @@ const QuaXe = (() => {
   }
   ViXu.noi((ma) => { tinh(); return da.has(ma); });
 
-  // ---------- báo quà: miếng dán nhỏ ở góc tờ lịch, chỉ hiện sau khi đủ giờ đọc xong lời nhắn ----------
+  // ---------- miếng dán ở góc tờ lịch, chỉ hiện sau khi đủ giờ đọc xong lời nhắn, mỗi lúc một miếng ----------
+  // Theo thứ tự: dịp lớn của tờ này (nến sinh nhật, điều ước), quà rải, lời nhắn giấu. Mỗi miếng: { khoa, lop, hinh, ten, loi, cham, hien }
   // qua-xe: { xem: quà mới nhất đã hiện, nhan: quà mới nhất đã chạm }
-  let doc = { ngay: "", luc: 0 }, hen, daHien = "";
+  let doc = { ngay: "", luc: 0 }, hen, daHien = "", cuoi = {};
   const so = () => nho.doc("qua-xe", {}), ghi = (x) => nho.ghi("qua-xe", JSON.stringify({ ...so(), ...x }));
   const cho = () => { const { xem = "", nhan = "" } = so(); return tinh().filter((x) => x.ngay > nhan && (x.ngay > xem || x.ngay === Kho.ngay)); };
   const mon = (ma) => { const [k, m] = ma.split("/"); return { k, m, man: !!ManHinh.MON[k], x: ManHinh.MON[k]?.[m] || VeMeo.LOAI.find((l) => l[0] === k)[2][m] }; };
   const giay = (chu) => Math.min(9000, 3000 + chu.length * 45); // lời dài thì đợi lâu hơn
-  function treo(to) {
-    clearTimeout(hen);
-    const ds = cho(); if (!ds.length) return;
-    if (doc.ngay !== Kho.ngay) doc = { ngay: Kho.ngay, luc: Date.now() };
-    const q = ds[0], con = daHien === q.ngay ? 0 : Math.max(500, giay(to.querySelector(".cau")?.textContent || "") - (Date.now() - doc.luc));
-    const hien = async () => {
-      const { k, m, x, man } = mon(q.ma), ban = k === "ban";
-      if (man) try { await Chung.tai("quayxu.js"); } catch { return; }
-      if (!to.isConnected || document.hidden || document.body.classList.contains("cophong") || TuDo.dangMo || ManHinh.dangThu) return; // đang ở chỗ khác: về lịch thì treo lại
-      const dan = Chung.e("div", "dan"), lanDau = daHien !== q.ngay;
-      const b = nut("", () => {
-        ghi({ nhan: q.ngay }); dan.remove();
+  function quaRai() {
+    const q = cho()[0]; if (!q) return null;
+    const { k, m, x, man } = mon(q.ma), ban = k === "ban";
+    return {
+      khoa: q.ngay, lop: "quaxe", ten: `Mèo được tặng ${x.tenDai || x.ten}. Chạm để ${ban ? "cho đi cùng" : "dùng luôn"}`, loi: ban ? `${x.ten} tới ở cùng nè!` : man ? "Có quà cho tờ lịch nè!" : "Mèo có đồ mới nè!",
+      hinh: async () => { if (!man) return TuDo.hinh(k, m, "qx", "gan"); await Chung.tai("quayxu.js"); return QuayXu.HINH[m]; },
+      hien() { if (q.ngay > (so().xem || "")) ghi({ xem: q.ngay }); },
+      cham(to) {
+        ghi({ nhan: q.ngay });
         if (man) { ManHinh.bat(k, Object.keys(x.kieu || { [m]: 1 })[0]); Meo.noi("Đẹp chưa nè?"); } else TuDo.macBo(k, m, ban ? `${x.ten} đi cùng nè!` : `${x.ten} nè, sang chưa?`);
         treo(to); // còn quà của mấy tờ bóc bù thì hiện tiếp
-      }, "mondan quaxe");
-      b.innerHTML = man ? QuayXu.HINH[m] : TuDo.hinh(k, m, "qx", "gan"); b.setAttribute("aria-label", `Mèo được tặng ${x.tenDai || x.ten}. Chạm để ${ban ? "cho đi cùng" : "dùng luôn"}`);
-      if (!lanDau) b.classList.add("yen");
-      dan.append(b); to.append(dan); daHien = q.ngay; if (q.ngay > (so().xem || "")) ghi({ xem: q.ngay });
-      if (lanDau) Meo.noi(ban ? `${x.ten} tới ở cùng nè!` : man ? "Có quà cho tờ lịch nè!" : "Mèo có đồ mới nè!");
+      },
     };
-    if (con) hen = setTimeout(hien, con); else hien();
   }
+  function treo(to, lon = null) {
+    clearTimeout(hen); cuoi = { to, lon };
+    if (doc.ngay && doc.ngay !== Kho.ngay) daHien = ""; // sang tờ khác thì đọc lại từ đầu
+    if (doc.ngay !== Kho.ngay) doc = { ngay: Kho.ngay, luc: Date.now() };
+    const q = lon || quaRai() || Giau.treo; if (!q) return;
+    const con = daHien === q.khoa ? 0 : Math.max(500, giay(to.querySelector(".cau")?.textContent || "") - (Date.now() - doc.luc));
+    const hien = async () => {
+      let hinh; try { hinh = typeof q.hinh === "string" ? q.hinh : await q.hinh(); } catch { return; }
+      if (!to.isConnected || to.querySelector(".dan") || document.hidden || document.body.classList.contains("cophong") || TuDo.dangMo || ManHinh.dangThu) return; // đang ở chỗ khác: về lịch thì treo lại
+      const dan = Chung.e("div", "dan"), lanDau = daHien !== q.khoa, b = nut("", () => { dan.remove(); q.cham(to); }, `mondan sau ${q.lop}`);
+      b.innerHTML = hinh; b.setAttribute("aria-label", q.ten);
+      if (!lanDau) b.classList.add("yen");
+      dan.append(b); to.append(dan); daHien = q.khoa; q.hien?.();
+      if (lanDau) Meo.noi(q.loi);
+    };
+    hen = setTimeout(hien, con); // con = 0 cũng đợi một nhịp, vì lúc này tờ lịch chưa được gắn vào trang
+  }
+  // vừa có thêm lời nhắn giấu: xếp vào hàng của tờ đang mở
+  const lai = () => { if (cuoi.to?.isConnected && !cuoi.to.querySelector(".dan")) treo(cuoi.to, cuoi.lon); };
   document.addEventListener("visibilitychange", () => { if (document.hidden) { clearTimeout(hen); doc.ngay = ""; } }); // chưa đọc xong mà cất máy: lần sau đợi lại từ đầu
 
-  return { BANG, THAY, treo, get ds() { return tinh(); }, get dangCho() { return cho().length > 0; }, conBan: () => { tinh(); return BANG.filter(([, ma]) => ma.startsWith("ban/") && !da.has(ma)).length; } };
+  return { BANG, THAY, treo, lai, get ds() { return tinh(); }, get dangCho() { return cho().length > 0; }, conBan: () => { tinh(); return BANG.filter(([, ma]) => ma.startsWith("ban/") && !da.has(ma)).length; } };
 })();

@@ -56,10 +56,12 @@ const Meo = (() => {
     for (const [ten, v] of [["--k", k], ["--x", `${x}px`], ["--y", `${y}px`], ["--t", `${t}s`], ["--tre", `${tre}s`]]) e.style.setProperty(ten, v);
     return e;
   }
-  const xu = () => tha(12, (i) => {
+  // cao: xu tung quanh mèo rồi tan trước khi chạm tờ lịch, dùng lúc vừa xé để không rơi ngang lời nhắn
+  const xu = (cao) => tha(12, (i) => {
     const e = document.createElement("span");
     e.className = "xu";
     e.innerHTML = '<svg viewBox="0 0 30 30"><ellipse cx="15" cy="18.500" rx="5" ry="4"/><circle cx="9" cy="13.500" r="2.100"/><circle cx="13" cy="10.300" r="2.100"/><circle cx="17.500" cy="10.300" r="2.100"/><circle cx="21" cy="13.500" r="2.100"/></svg>';
+    if (cao) e.style.setProperty("--roi", "calc(6*var(--c))");
     return kieu(e, "xu", (i - 5.5) * 27 + ngau(-12, 12), ngau(-150, -70), ngau(1.2, 1.7), ngau(0, .22));
   });
   const tim = () => tha(5, (i) => {
@@ -162,7 +164,7 @@ const Meo = (() => {
     get khuya() { return khuya(); },
     noi: noiCau, xoa, tim, tinh, xemGio,
     goi(co) { if (co) self.DongTac?.dung(); dangGoi = co; lich.classList.toggle("goi", co); if (co) noiCau("Có tờ mới nè!", true); else noi.classList.remove("hien"); xemGio(); },
-    thuong() { chamCuoi = performance.now(); lan ||= 1; vui(2400); xu(); xemGio(); },
+    thuong(cao) { chamCuoi = performance.now(); lan ||= 1; vui(2400); xu(cao); xemGio(); },
     get chon() { return chon; },
     tam(o) { if (JSON.stringify(o) !== JSON.stringify(tamThoi)) { tamThoi = o; ve(); } }, // món mặc tạm ngày lễ, không lưu
     get ten() { return ten; },

@@ -28,5 +28,5 @@ const SinhNhat = (() => {
     svg.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); thoi(ev); } });
     h.append(chu, khung, phu);
   }
-  return { mo };
+  return { mo, NHO: `<svg viewBox="46 168 208 194" aria-hidden="true">${BANH}${nen(116, 0)}${nen(150, 1)}${nen(184, 2)}</svg>` }; // NHO: bánh nhỏ trên tờ lịch
 })();

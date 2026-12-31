@@ -17,7 +17,7 @@ const HopThu = (() => {
     for (const x of cu) { const d = e("div", "la roi"); d.innerHTML = bi("#D9CFC6", true); d.append(e("span", "", `Mở khi ${x.mo}`)); luoi.append(d); }
     const quay = () => mo(xong), them = e("div", "luoi");
     const o = (html, chu, viec) => { const b = e("button", "la"); b.type = "button"; b.innerHTML = html; b.append(e("span", "", chu)); b.onclick = viec; them.append(b); };
-    if (Uoc.co) o(Uoc.hu(!Uoc.daMo, !Uoc.daMo), Uoc.daMo ? "Điều ước của bạn" : "Điều ước, mèo giữ", () => Uoc.xem(quay));
+    if (Uoc.co) o(Uoc.hu(!Uoc.daMo, !Uoc.daMo), Uoc.daMo ? "Điều ước của bạn" : "Điều ước, mèo giữ", () => (Uoc.toiHan ? Uoc.tra : Uoc.xem)(quay));
     for (const id of Object.keys(QuaNho.DS)) if (QuaNho.du(id) || QuaNho.daGui(id)) o(QuaNho.hinh(id), QuaNho.dong(id), () => QuaNho.mo(id, quay));
     if (YeuCau.daMo || YeuCau.du) o(YeuCau.hinh(), YeuCau.dong, () => YeuCau.mo(quay));
     for (const x of Kho.da("phieu")) o(Phieu.VE, x.chu, () => Phieu.mo(x, quay, true));

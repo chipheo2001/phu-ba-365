@@ -45,5 +45,6 @@ const Uoc = (() => {
     else h.append(hinh, e("h2", "", "Mèo đang giữ"), e("p", "", `Còn ${con()} ngày nữa mới mở được. Năn nỉ mèo cũng không đưa đâu.`));
     h.append(nut("Quay lại", Phong.dong));
   }
-  return { viet, tra, xem, hu, get co() { return !!lay(); }, get daMo() { return !!lay()?.mo; }, get toiHan() { const x = lay(); return !!x && !x.mo && xongNam(); } };
+  const treo = (ve) => ({ khoa: "uoc", lop: "lon", hinh: hu(true, true), ten: "Điều ước hôm sinh nhật, chạm để nhận lại", loi: "Điều ước của bạn nè!", cham: () => tra(ve) }); // miếng dán trên tờ cuối
+  return { viet, tra, xem, treo, hu, get co() { return !!lay(); }, get daMo() { return !!lay()?.mo; }, get toiHan() { const x = lay(); return !!x && !x.mo && xongNam(); } };
 })();
