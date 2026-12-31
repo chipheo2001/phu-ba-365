@@ -62,7 +62,7 @@ self.DongTac = (() => {
     daykinh: { ms: 2600, buoc(p) {
       gio("P", moc(p, [[0, NGHI.P], [.28, [160, 146]], [.4, [156, 132]], [.62, [156, 132]], [.9, [206, 184]], [1, NGHI.P]]));
       $("kinhMeo")?.setAttribute("transform", `translate(0 ${moc(p, [[0, 0], [.1, 5], [.28, 5], [.4, -3], [.7, 0]]).toFixed(1)})`);
-      vat('<path d="M0 -15L4 -4L15 0L4 4L0 15L-4 4L-15 0L-4 -4Z" fill="#fff"/>', 212, 98, p * 200); const s = moc(p, [[.42, 0], [.52, 1], [.68, 0]]); $("vatLa").firstChild.setAttribute("transform", `scale(${Math.max(s, .001).toFixed(3)})`);
+      vat('<path d="M0 -15L4 -4L15 0L4 4L0 15L-4 4L-15 0L-4 -4Z" fill="#fff"/>', 212, 98, p * 200); const s = moc(p, [[.42, 0], [.52, 1], [.68, 0]]); $("vatLa")?.firstChild?.setAttribute("transform", `scale(${Math.max(s, .001).toFixed(3)})`);
       return { dau: moc(p, [[0, [0, 0, 0]], [.4, [0, -5, -4]], [.65, [0, -5, -4]], [1, [0, 0, 0]]]), mat: [0, 0] };
     } },
     duimat: { ms: 3800, buoc(p) {
@@ -88,7 +88,7 @@ self.DongTac = (() => {
       if (p > .47 && !da.hatxi) { da.hatxi = true; Meo.noi("Hắt xì!"); }
       nham(trong(p, .2, .74)); ngap(moc(p, [[.16, 0], [.42, .6], [.47, 0]]));
       const s = moc(p, [[.46, 0], [.6, 1], [.72, 1.3]]);
-      if (trong(p, .46, .72)) { vat('<g fill="#fff"><path d="M-26 14q-4 9 1 11q5-2 1-11zM0 20q-4 10 1 12q5-2 1-12zM26 14q-4 9 1 11q5-2 1-11z"/></g>', 150, 172); $("vatLa").firstChild.setAttribute("transform", `scale(${s.toFixed(2)})`); $("vatLa").firstChild.setAttribute("opacity", moc(p, [[.6, 1], [.72, 0]]).toFixed(2)); }
+      if (trong(p, .46, .72)) { vat('<g fill="#fff"><path d="M-26 14q-4 9 1 11q5-2 1-11zM0 20q-4 10 1 12q5-2 1-12zM26 14q-4 9 1 11q5-2 1-11z"/></g>', 150, 172); $("vatLa")?.firstChild?.setAttribute("transform", `scale(${s.toFixed(2)})`); $("vatLa")?.firstChild?.setAttribute("opacity", moc(p, [[.6, 1], [.72, 0]]).toFixed(2)); }
       return { dau: moc(p, [[0, [0, 0, 0]], [.4, [0, -11, -5]], [.46, [0, -13, -6]], [.5, [0, 15, 4]], [.62, [0, 11, 2]], [1, [0, 0, 0]]]), mat: [0, -.3] };
     } },
     hon: { ms: 2800, noi: ["Chụt!", "Moah~"], buoc(p) {

@@ -24,7 +24,8 @@ const TuDo = (() => {
     if (["ao", "sau", "vo", "duoi"].includes(k)) c.co = "khong";
     if (k === "long") Object.assign(c, { mu: "khong", kinh: "khong", khuyen: "khong" });
     const than = ["ao", "co", "sau", "vo", "duoi"].includes(k);
-    return `<svg viewBox="${KHUNG[k]}" aria-hidden="true">${k === "ban" ? mon.ve?.() ?? "" : than ? VeMeo.dung(c, p, true, ["ao", "vo", "duoi"].includes(k)) : VeMeo.dau(c, p, true)}</svg>`;
+    const mot = k === "ban" && !mon.ve; // đi một mình: vẽ chính con mèo, để ô khỏi trống
+    return `<svg viewBox="${KHUNG[mot ? "long" : k]}" aria-hidden="true">${k === "ban" && !mot ? mon.ve() : than ? VeMeo.dung(c, p, true, ["ao", "vo", "duoi"].includes(k)) : VeMeo.dau(c, p, true)}</svg>`;
   }
   function veKe(giuCuon) {
     const ke = hop.querySelector(".ke"), cu = ke.scrollTop, [k, , D] = danhMuc();

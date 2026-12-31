@@ -103,14 +103,14 @@ input.matkhau{width:100%;font:700 19px/1.2 var(--tron);color:var(--muc);text-ali
 input.matkhau::placeholder{color:#8A6A55;opacity:1}input.matkhau:focus-visible{outline:3px solid var(--cam-dam)}
 /* menu dưới lịch: mỗi mục một nút, chia đều bề ngang */
 .menu{display:flex;gap:2px;width:100%;background:#ffffffd9;color:var(--muc);border-radius:22px;padding:7px 5px 5px;box-shadow:0 5px 0 -1px var(--bong)}
-.menu button{position:relative;flex:1 1 0;min-width:0;padding:2px 0 3px;border-radius:15px;background:none;box-shadow:none;color:inherit;font-size:clamp(12px,3.45vw,14px);line-height:1.15;white-space:nowrap}
+.menu button{position:relative;flex:1 1 auto;width:auto;min-width:0;padding:2px 0 3px;border-radius:15px;background:none;box-shadow:none;color:inherit;font-size:clamp(12px,3.45vw,14px);line-height:1.15;white-space:nowrap}
 .menu button:active{transform:scale(.93);background:#FFE3B8;box-shadow:none}
 .menu svg{display:block;width:100%;height:calc(42*max(.9px,var(--d)));margin:0 auto 2px}
 .menu i{position:absolute;top:-3px;left:calc(50% + 5px);min-width:21px;padding:3px 5px 1px;border-radius:99px;background:var(--vang);color:#6B3E0A;font:800 13px/1.15 var(--tron);box-shadow:0 0 0 2px #fff}
 .menu .cham::after{content:"";position:absolute;top:0;left:calc(50% + 12px);width:13px;height:13px;border-radius:50%;background:var(--do);box-shadow:0 0 0 2px #fff}
 .menu .cham i{left:auto;right:calc(50% + 9px)}
 .menu .cham svg{animation:lung 1.6s ease-in-out infinite}
-@media (max-width:350px){.menu{display:grid;grid-template-columns:repeat(3,1fr)}.menu svg{height:34px}.menu button{font-size:13.5px}.cau{font-size:15px}}
+@media (max-width:350px){.thumon:has(.chonkieu) p{display:none}.menu{display:grid;grid-template-columns:repeat(3,1fr)}.menu svg{height:34px}.menu button{font-size:13.5px}.cau{font-size:15px}}
 .la.comoi{position:relative}.la.comoi::after{content:"";position:absolute;top:10px;right:10px;width:14px;height:14px;border-radius:50%;background:var(--do)}
 
 /* ---------- đồ đổi bằng xu cho màn hình ---------- */
@@ -130,7 +130,8 @@ input.matkhau::placeholder{color:#8A6A55;opacity:1}input.matkhau:focus-visible{o
 #canh .den{display:none}.dem #canh .den{display:block}.dem #canh .ngay{opacity:.55}.dem #canh .mattroi{display:none}
 .cocanh:not(.cophong,.thaydo) .nang{display:none}.cophong #canh,.thaydo #canh{visibility:hidden}
 .cocanh .duoi>p{background:var(--tuong);border-radius:99px;padding:5px 16px 4px}.cocanh .menu{background:#fffffff0}
-/* thanh thử món ở dưới lịch */
+/* thanh thử món ở dưới lịch: tờ lịch thấp lại chút để hai nút luôn nằm trong màn */
+main:has(.thumon) .chong{min-height:calc(324*var(--d))}
 .thumon{width:100%;background:#fffffff0;color:var(--muc);border-radius:18px;padding:10px 14px 8px;line-height:1.35;font-size:15.500px}.thumon b{font:800 18px/1.25 var(--tron)}
 .chonkieu{display:flex;gap:6px;justify-content:center;margin-top:8px}.chonkieu button{width:auto;font-size:15px;padding:9px 13px 6px;border-radius:99px;background:#F6E7D7;box-shadow:none}.chonkieu button[aria-pressed=true]{background:var(--do);color:#fff}
 .duoi .hai{width:100%}.duoi .hai button{font-size:18px;padding:13px 8px 10px;border-radius:18px}.duoi button.phoi{background:#F6E7D7;box-shadow:0 5px 0 #DCC3A9}
@@ -141,8 +142,10 @@ button.nutxu{position:absolute;z-index:7;top:calc(-8*var(--c));left:0;width:auto
 :is(.gon,.tu) .nutxu{display:none}
 .dauxu{display:flex;align-items:center;justify-content:center;gap:12px}
 .kexu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.phong .kexu .o{background:#fff;padding:9px 5px 8px;box-shadow:0 3px 0 var(--bong);line-height:1.2;font-size:13.500px}.kexu .o svg{height:74px}
-.o .gia.co{background:#CDE9DC;color:#1C6E5A}.o .gia.thieu{background:#F1E4D6;color:#7A5B47}.kexu .o .gia{position:static;margin-top:auto}
+.o .gia.co{background:#CDE9DC;color:#1C6E5A}.o .gia.thieu{background:#F1E4D6;color:#7A5B47}.kexu .o .gia{margin-top:auto}
 button.quaxu{display:grid;grid-template-columns:66px 1fr;gap:12px;align-items:center;text-align:left;background:#fff;box-shadow:0 3px 0 var(--bong);padding:12px 14px;border-radius:20px;font:600 15px/1.3 var(--tron)}.quaxu svg{width:66px;height:56px}.quaxu b{font:800 18px/1.25 var(--tron)}.quaxu .tiendo{height:12px;margin:6px 0 5px}
+/* màn có ô viết: mèo nhỏ lại để thấy luôn nút gửi */
+.phong:is(.quanho,.yeucau):has(textarea) .canh svg{max-height:max(170px,calc(100dvh - 394px - var(--ria)))}.phong.quanho:has(.anhqua) .canh svg{max-height:max(150px,calc(66dvh - 236px - var(--ria)))}
 .anhqua{display:block;border-radius:16px;max-height:34dvh;object-fit:cover}.loidap{background:#fff;color:var(--muc);border-radius:20px;padding:13px 18px 11px;font:700 19px/1.4 var(--tron)}
 /* bịt mắt kéo xuống khi mèo ngủ; bạn nhỏ nhún khi chạm */
 .bitmat{transition:transform .45s cubic-bezier(.3,1.4,.5,1)}.ngu:not(.vui) .bitmat{transform:translateY(42px)}
@@ -343,7 +346,7 @@ body.thaydo .duoi{display:none}
 .o{font:600 13px/1.2 var(--tron);display:flex;flex-direction:column;align-items:center;gap:4px;background:#FBF1E6;border-radius:18px;padding:8px 4px 7px;box-shadow:none;border:3px solid transparent}
 .o[aria-pressed=true]{border-color:var(--cam-dam);background:#FFE3B8}
 /* món đổi bằng xu */
-.o{position:relative}.o .gia{position:absolute;top:5px;right:5px;background:var(--vang);color:#6B3E0A;border-radius:99px;padding:3px 8px 1px;font:800 13px/1.2 var(--tron)}
+.o{position:relative}.o .gia{background:var(--vang);color:#6B3E0A;border-radius:99px;padding:3px 8px 1px;font:800 13px/1.2 var(--tron)}
 .vixu,.tudo .ten button.vixu{flex:none;align-self:center;width:auto;box-shadow:none;background:var(--vang);color:#6B3E0A;border-radius:99px;padding:8px 12px 5px;font:800 16px/1.2 var(--tron)}
 .o svg{width:100%;height:68px;display:block;border-radius:12px}.o .bong-tai{animation:none}
 .o i{display:block;width:60px;height:60px;margin:4px;border-radius:50%}
@@ -393,12 +396,12 @@ ol svg{height:1.25em;width:1.25em;vertical-align:-.25em}
   .menu{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 2px}.menu svg{height:40px}.menu button{font-size:14px}
   /* phòng phụ: hình bên trái, chữ và nút bên phải */
   .phong{padding-inline:calc(18px + env(safe-area-inset-left)) calc(18px + env(safe-area-inset-right))}
-  .phong:not(.chat,.trangtri,:has(>.day),:has(.lathu)):has(>:is(.canh,.lo,.hu,.ngam,.dai)){display:grid;grid-template:1fr repeat(7,auto) 1fr/minmax(0,1fr) minmax(0,1fr);gap:0 28px;justify-items:center}
+  .phong:not(.chat,.trangtri,:has(>.day),:has(.lathu)):has(>:is(.canh,.lo,.hu,.ngam,.dai)){display:grid;grid-template:1fr repeat(7,max-content) 1fr/minmax(0,1fr) minmax(0,1fr);gap:0 28px;justify-items:center}
   .phong:not(.chat,.trangtri,:has(>.day),:has(.lathu)):has(>:is(.canh,.lo,.hu,.ngam,.dai))::before{content:"";grid-area:1/2}
   .phong:not(.chat,.trangtri,:has(>.day),:has(.lathu))>*{margin-block:5px!important}
   .phong:not(.chat,.trangtri,:has(>.day),:has(.lathu)):has(>:is(.canh,.lo,.hu,.ngam,.dai))>*{grid-column:2}
   .phong:not(.chat,.trangtri,:has(>.day),:has(.lathu))>:is(.canh,.lo,.hu,.ngam,.dai){grid-area:1/1/-1/2!important;align-self:center}
-  .phong .canh svg,.sinhnhat .canh svg,.phong.que .canh svg,.tiem.coke .canh svg{max-height:84dvh}
+  .phong .canh svg,.sinhnhat .canh svg,.phong.que .canh svg,.tiem.coke .canh svg,.phong:is(.quanho,.yeucau):has(textarea) .canh svg,.phong.quanho:has(.anhqua) .canh svg{max-height:84dvh}
   .lo{--r:clamp(110px,32dvh,150px)}
   /* món quà ngồi trên thanh đỏ, không che chữ */
   .dan{display:flex;gap:5px;inset:-34px 14px auto auto;z-index:5}button.mondan{--s:46px;padding:4px}

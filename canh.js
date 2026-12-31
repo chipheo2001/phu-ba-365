@@ -39,7 +39,7 @@ self.Canh = (() => {
   const song = (y, m, op) => k(`M-420 ${y}${"q15 -9 30 0t30 0".repeat(21)}`, m, 3, `opacity="${op}"`);
   const BIEN = {
     tren: `<g class="mattroi">${t(92, 82, 62, "#FFF1C9", 'opacity=".35"')}${t(92, 82, 46, "#FFF1C9", 'opacity=".5"')}${t(92, 82, 32, "#FFE08A")}</g>` + may(196, 40, 1.05, .65) + may(28, 146, .8, .55) + may(262, 132, .7, .5) +
-      [[150, 92, 1], [174, 78, .8], [232, 86, .7]].map(([x, y, s]) => `<path transform="translate(${x} ${y}) scale(${s})" d="M-14 -4Q-6 -10 0 0Q6 -10 14 -4" fill="none" stroke="#6B4A44" stroke-width="3" stroke-linecap="round"/>`).join("") +
+      [[188, 52, 1], [212, 40, .8], [160, 34, .7]].map(([x, y, s]) => `<path transform="translate(${x} ${y}) scale(${s})" d="M-14 -4Q-6 -10 0 0Q6 -10 14 -4" fill="none" stroke="#6B4A44" stroke-width="3" stroke-linecap="round"/>`).join("") +
       `<g transform="translate(276 58) rotate(18)">${p("M0 -28L18 0L0 26L-18 0Z", "#E8505F")}${p("M0 -28L18 0H-18Z", "#FFCB45")}${k("M0 26Q-10 40 2 52T-4 78", "#6B4A44", 1.8)}${p("M2 50l-10 -4v9zM2 50l10 -4v9z", "#59B8A6")}${p("M-2 70l-9 -4v9zM-2 70l9 -4v9z", "#FF8FAE")}</g>` + k("M262 82Q214 190 120 330", "#6B4A44", 1.2, 'opacity=".5"') +
       k("M374 54Q392 180 384 330T388 900", "#A9754A", 15) + Array.from({ length: 30 }, (_, i) => k(`M${375 + Math.min(i, 5) * 1.6} ${86 + i * 24}q8 5 15 -1`, "#8A5A33", 2.4)).join("") + dua,
     duoi: o(-420, -84, 1230, 300, "#5FB3C4") + o(-420, -84, 1230, 5, "#8ED0D8") + p("M60 -84H124L160 160H24Z", "#FFE9B8", 'opacity=".45"') + [[-60, "#8ED0D8", .8], [-32, "#8ED0D8", .7], [0, "#A6DDE2", .7], [34, "#A6DDE2", .8], [70, "#BFE8EA", .8], [104, "#BFE8EA", .9]].map((x) => song(...x)).join("") +
