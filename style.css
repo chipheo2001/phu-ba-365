@@ -102,15 +102,15 @@ button.nhe{width:auto;min-height:44px;font-size:16px;color:inherit;background:no
 input.matkhau{width:100%;font:700 19px/1.2 var(--tron);color:var(--muc);text-align:center;background:#fff;border:0;border-radius:18px;padding:15px 16px 12px}
 input.matkhau::placeholder{color:#8A6A55;opacity:1}input.matkhau:focus-visible{outline:3px solid var(--cam-dam)}
 /* menu dưới lịch: mỗi mục một nút, chia đều bề ngang */
-.menu{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;width:100%;background:#ffffffd9;color:var(--muc);border-radius:22px;padding:7px 5px 5px;box-shadow:0 5px 0 -1px var(--bong)}
-.menu button{position:relative;padding:2px 0 3px;border-radius:15px;background:none;box-shadow:none;color:inherit;font-size:clamp(12px,3.45vw,14px);line-height:1.15;white-space:nowrap}
+.menu{display:flex;gap:2px;width:100%;background:#ffffffd9;color:var(--muc);border-radius:22px;padding:7px 5px 5px;box-shadow:0 5px 0 -1px var(--bong)}
+.menu button{position:relative;flex:1 1 0;min-width:0;padding:2px 0 3px;border-radius:15px;background:none;box-shadow:none;color:inherit;font-size:clamp(12px,3.45vw,14px);line-height:1.15;white-space:nowrap}
 .menu button:active{transform:scale(.93);background:#FFE3B8;box-shadow:none}
-.menu svg{display:block;width:100%;height:calc(40*max(.9px,var(--d)));margin:0 auto 2px}
-.menu i{position:absolute;top:-1px;left:calc(50% + 9px);min-width:21px;padding:3px 5px 1px;border-radius:99px;background:var(--vang);color:#6B3E0A;font:800 13px/1.15 var(--tron);box-shadow:0 0 0 2px #fff}
+.menu svg{display:block;width:100%;height:calc(42*max(.9px,var(--d)));margin:0 auto 2px}
+.menu i{position:absolute;top:-3px;left:calc(50% + 5px);min-width:21px;padding:3px 5px 1px;border-radius:99px;background:var(--vang);color:#6B3E0A;font:800 13px/1.15 var(--tron);box-shadow:0 0 0 2px #fff}
 .menu .cham::after{content:"";position:absolute;top:0;left:calc(50% + 12px);width:13px;height:13px;border-radius:50%;background:var(--do);box-shadow:0 0 0 2px #fff}
 .menu .cham i{left:auto;right:calc(50% + 9px)}
 .menu .cham svg{animation:lung 1.6s ease-in-out infinite}
-@media (max-width:350px){.menu{grid-auto-flow:row;grid-template-columns:repeat(3,1fr)}.menu svg{height:34px}.menu button{font-size:13.5px}.cau{font-size:15px}}
+@media (max-width:350px){.menu{display:grid;grid-template-columns:repeat(3,1fr)}.menu svg{height:34px}.menu button{font-size:13.5px}.cau{font-size:15px}}
 .la.comoi{position:relative}.la.comoi::after{content:"";position:absolute;top:10px;right:10px;width:14px;height:14px;border-radius:50%;background:var(--do)}
 
 /* ---------- phòng phụ: tiệm, hộp thư, sinh nhật ---------- */
@@ -353,7 +353,7 @@ ol svg{height:1.25em;width:1.25em;vertical-align:-.25em}
   .bia .so{font-size:calc(88*var(--d))}
   .duoi{width:min(30vw,300px);margin:0}
   .gon~.duoi{width:min(38vw,340px)}
-  .menu{grid-auto-flow:row;grid-template-columns:repeat(3,1fr);gap:8px 2px}.menu svg{height:40px}.menu button{font-size:14px}
+  .menu{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 2px}.menu svg{height:40px}.menu button{font-size:14px}
   /* phòng phụ: hình bên trái, chữ và nút bên phải */
   .phong{padding-inline:calc(18px + env(safe-area-inset-left)) calc(18px + env(safe-area-inset-right))}
   .phong:not(.chat,.trangtri,:has(>.day),:has(.lathu)):has(>:is(.canh,.lo,.hu,.ngam,.dai)){display:grid;grid-template:1fr repeat(7,auto) 1fr/minmax(0,1fr) minmax(0,1fr);gap:0 28px;justify-items:center}

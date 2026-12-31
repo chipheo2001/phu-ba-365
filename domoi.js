@@ -21,17 +21,17 @@
   });
 })();
 
-// Ví xu: mỗi tờ lịch bóc được một xu, cộng xu bụt ban và xu thưởng, trừ những món đã đổi. Sổ chỉ ghi món nào đổi giá bao nhiêu, số dư thì tính ra.
+// Ví xu: mỗi tờ lịch bóc được một xu, cộng xu bụt ban và xu bù ngày mèo đi vắng, trừ những món đã đổi. Sổ chỉ ghi món nào đổi giá bao nhiêu, số dư thì tính ra.
 const ViXu = (() => {
   const { nho } = Chung;
   let kiem = 0;
   const daDoi = () => nho.doc("do-doi", []), ma = (loai, mon) => `${loai}/${mon}`;
   const con = () => Math.max(0, kiem - daDoi().reduce((t, x) => t + x.gia, 0));
-  // xu thưởng: 5 xu mỗi mốc 50 tờ, 1 xu sau mỗi ngày mèo đi vắng (những ngày đó không có tờ nào để bóc)
-  const thuong = (soTo, ngay) => Math.floor(soTo / 50) * 5 + (self.CAU_HINH.ngayVang || []).filter((x) => x < ngay).length;
+  // 1 xu bù sau mỗi ngày mèo đi vắng, vì những ngày đó không có tờ để bóc: 361 tờ + 4 ngày = 365 xu đúng tờ cuối
+  const bu = (ngay) => (self.CAU_HINH.ngayVang || []).filter((x) => x < ngay).length;
   return {
     // app.js báo mỗi lần vẽ lịch: đã bóc bao nhiêu tờ, tờ cuối là ngày nào
-    nap(soTo, ngay) { kiem = soTo ? soTo + thuong(soTo, ngay) + Number(nho.lay("xu-but") || 0) : 0; },
+    nap(soTo, ngay) { kiem = soTo ? soTo + bu(ngay) + Number(nho.lay("xu-but") || 0) : 0; },
     get con() { return con(); }, // xu còn để đổi đồ
     get kiem() { return kiem; }, // xu đã kiếm từ đầu, đổi đồ không làm giảm: dùng cho món đặc biệt 365 xu
     co: (loai, mon) => daDoi().some((x) => x.ma === ma(loai, mon)),

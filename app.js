@@ -103,7 +103,7 @@ async function menu() {
 }
 const MENU = {
   do: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M16 7L4 15l5 9 5-3v21h20V21l5 3 5-9-12-8q-8 7-16 0z" fill="#FF8FAE"/><path d="M16 7q8 7 16 0l-3-1.500q-5 3.500-10 0z" fill="#E4557F"/><g fill="#fff"><circle cx="20" cy="24" r="2"/><circle cx="28" cy="24" r="2"/><circle cx="24" cy="31" r="2"/><circle cx="19" cy="37" r="2"/><circle cx="29" cy="37" r="2"/></g></svg>',
-  so: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 14q-6 4-6 11v11a9 9 0 0 0 9 9h16a9 9 0 0 0 9-9V25q0-7-6-11z" fill="#E9F7FC"/><path d="M7.500 29q8-4 16.500 0t16.500 0v7a8.500 8.500 0 0 1-8.500 8.500H16A8.500 8.500 0 0 1 7.500 36z" fill="#FFCB45"/><circle cx="17" cy="31" r="4.500" fill="#FFE08A" stroke="#E79E22" stroke-width="2"/><circle cx="29" cy="34" r="4.500" fill="#FFE08A" stroke="#E79E22" stroke-width="2"/><rect x="10" y="5" width="28" height="10" rx="4" fill="#2F8272"/><rect x="19" y="8.500" width="10" height="3" rx="1.500" fill="#12463C"/></svg>',
+  so: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 14q-6 4-6 11v11a9 9 0 0 0 9 9h16a9 9 0 0 0 9-9V25q0-7-6-11z" fill="#DDF1F9" stroke="#9CCADD" stroke-width="2"/><path d="M7.500 29q8-4 16.500 0t16.500 0v7a8.500 8.500 0 0 1-8.500 8.500H16A8.500 8.500 0 0 1 7.500 36z" fill="#FFCB45"/><circle cx="17" cy="31" r="4.500" fill="#FFE08A" stroke="#E79E22" stroke-width="2"/><circle cx="29" cy="34" r="4.500" fill="#FFE08A" stroke="#E79E22" stroke-width="2"/><rect x="10" y="5" width="28" height="10" rx="4" fill="#2F8272"/><rect x="19" y="8.500" width="10" height="3" rx="1.500" fill="#12463C"/></svg>',
 };
 // Món mèo để trên tờ lịch: gói quà, phiếu cào, ống quẻ. Chưa chạm thì hôm sau vẫn còn, trừ quẻ chỉ linh trong ngày.
 async function danMon(to) {
@@ -114,7 +114,7 @@ async function danMon(to) {
   if (phieu.length) them(Phieu.VE, "Phiếu cào", () => Phieu.mo(phieu[0], manLich));
   const nay = que.find((x) => x.tu === ngay);
   if (nay) them(Que.NHO, "Rút quẻ", () => Que.mo(nay, manLich));
-  if (dan.children.length < 3 && YeuCau.moi) them(YeuCau.NHO, "Tờ yêu cầu, chạm để mở", () => YeuCau.mo(manLich));
+  if (dan.children.length < 3 && YeuCau.moi) them(YeuCau.hinh(), YeuCau.dong, () => YeuCau.mo(manLich));
   if (dan.children.length) to.append(dan);
 }
 const laSinhNhat = (x) => x?.ngay.slice(5) === "02-07";

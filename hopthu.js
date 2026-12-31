@@ -18,7 +18,7 @@ const HopThu = (() => {
     const quay = () => mo(xong), them = e("div", "luoi");
     const o = (html, chu, viec) => { const b = e("button", "la"); b.type = "button"; b.innerHTML = html; b.append(e("span", "", chu)); b.onclick = viec; them.append(b); };
     if (Uoc.co) o(Uoc.hu(!Uoc.daMo, !Uoc.daMo), Uoc.daMo ? "Điều ước của bạn" : "Điều ước, mèo giữ", () => Uoc.xem(quay));
-    if (YeuCau.bat) o(YeuCau.hinh(), YeuCau.dong, () => YeuCau.mo(quay));
+    if (YeuCau.daMo || YeuCau.du) o(YeuCau.hinh(), YeuCau.dong, () => YeuCau.mo(quay));
     for (const x of Kho.da("phieu")) o(Phieu.VE, x.chu, () => Phieu.mo(x, quay, true));
     const mach = await Giau.mach(), voiMeo = e("div", "luoi"), tin = nho.doc("but-tin", null);
     const muc = (html, chu, moi, viec) => { const b = e("button", moi ? "la comoi" : "la"); b.type = "button"; b.innerHTML = html; b.append(e("span", "", chu)); b.onclick = viec; voiMeo.append(b); };
